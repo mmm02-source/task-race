@@ -86,6 +86,8 @@ Supabase's migration history). Rules:
   indexed). It uses the **real** database, so test with throwaway test accounts and remove them after.
   Locally you can also run `python3 -m http.server` in this folder and open `/?demo` for the offline demo.
 - When the owner approves, merge `preview` into `main`.
+- Changes to `.github/workflows/` cannot be previewed (the preview is always built by main's workflow);
+  keep `upload-pages-artifact@v3` with `deploy-pages@v4` (v4 of the upload action broke deployment).
 - **Rollback:** `git revert <commit>` on `main` (history is kept; never force-push `main`).
 
 ## Design rules (do not change unless asked)
