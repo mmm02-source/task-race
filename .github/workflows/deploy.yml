@@ -1,0 +1,61 @@
+# Publishes the website to GitHub Pages automatically.
+#  - every push to "main"    -> the live site            https://<user>.github.io/<repo>/
+#  - every push to "preview" -> a test copy of the site   https://<user>.github.io/<repo>/preview/
+# Only static files are published. The live participant data lives in Supabase and is never touched by this workflow.
+name: Deploy website
+
+on:
+  push:
+    branches: [main]
+  # A push to "preview" runs the small "Preview changed" workflow, which then starts this one from main
+  # (GitHub only lets the main branch publish to Pages).
+  workflow_run:
+    workflows: ["Preview changed"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Get the live version (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+      - name: Get the preview version (if the preview branch exists)
+        id: prev
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          ref: preview
+          path: preview
+      - name: Assemble the site
+        run: |
+          mkdir -p _site
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'supabase' --exclude '*.md' main/ _site/
+          if [ "${{ steps.prev.outcome }}" = "success" ] && [ -f preview/index.html ]; then
+            mkdir -p _site/preview
+            rsync -a --exclude '.git' --exclude '.github' --exclude 'supabase' --exclude '*.md' preview/ _site/preview/
+            sed -i 's#<head>#<head><meta name="robots" content="noindex">#' _site/preview/index.html
+          fi
+          touch _site/.nojekyll
+          ls -R _site | head -50
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

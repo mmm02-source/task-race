@@ -1,0 +1,12 @@
+# Signals that the "preview" branch changed, so "Deploy website" rebuilds the site including /preview/.
+name: Preview changed
+on:
+  push:
+    branches: [preview]
+permissions:
+  contents: read
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Preview branch updated; the Deploy website workflow will publish it at /preview/."

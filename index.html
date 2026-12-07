@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سباق الثلاثين يومًا · فاستبقوا الخيرات</title>
+<style>
+/* VOICE: a friendly team challenge in Modern Standard Arabic, warm and tidy.
+   IDEA: a sports-day running track: rust lanes, white lane lines, chequered finish on the left, start on the right (the reading direction).
+   PICTURE: the track, with each player's pixel runner sprinting towards the finish.
+   COLOUR and TYPE: cream page, white cards, rust #ae4d22 / orange #e3804c / gold #f0b354 brand; rust track; system Arabic font.
+   LAYOUT: player = one column (message of the day, day's tasks with history, track); controller = tabbed Control Center. Container queries so the same app fits a phone frame or a laptop frame. */
+:root{color-scheme:light;
+  --bg:#fcf4eb;--card:#fff;--ink:#3a3634;--muted:#7a6f69;--faint:#a99d95;--line:#f0e0d2;--line2:#f8ece1;
+  --brand:#ae4d22;--brand-dark:#8f3d19;--brand-light:#fbe3d3;--orange:#e3804c;--gold:#f0b354;--bonus:#9a5f12;--bonus-light:#fdeed3;
+  --ok:#ae4d22;--ok-bg:#fff4e8;--ok-line:#f0b354;--bad:#b42318;--bad-bg:#fdecea;--warn-bg:#fff6e0;
+  --me:#f0b354;--brick:#ae4d22;--brick2:#b9572a;--brick-dark:#7f3818}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f3e2d2;color:var(--ink);font:16px/1.6 "Segoe UI",Tahoma,"Noto Sans Arabic","Geeza Pro",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+
+/* ── preview bar ── */
+.pbar{position:sticky;top:0;z-index:20;background:#5a2810;color:#fbe3d3;padding:10px max(2vw,10px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:13px}
+.pbar b{color:#fff;font-size:14px}
+.seg{display:inline-flex;background:#7f3818;border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:none;color:#fbe3d3;padding:6px 11px;border-radius:7px;font-weight:600;font-size:13px;cursor:pointer;min-height:32px}
+.seg button.on{background:#f0b354;color:#3a1a08}
+.pgrp{display:flex;align-items:center;gap:8px}
+.pgrp>span{color:#f3c9ad;font-weight:600}
+.pbtn{border:1px solid #9a4720;background:#7f3818;color:#fff;border-radius:8px;padding:6px 10px;font-weight:600;font-size:13px;cursor:pointer;min-height:32px}
+.pbtn:hover{background:#ae4d22}
+.pnote{color:#f3c9ad;font-size:12px;margin-inline-start:auto}
+.stage{display:flex;gap:28px;justify-content:center;align-items:flex-start;padding:24px max(2vw,10px) 40px;flex-wrap:wrap}
+.dev{display:flex;flex-direction:column;align-items:center;gap:8px}
+.dev>.cap{font-size:12px;font-weight:700;color:#8f3d19}
+.frame{background:var(--bg);overflow:auto;position:relative}
+.frame.phone{width:390px;height:800px;border:11px solid #3a2418;border-radius:44px;box-shadow:0 20px 40px rgba(90,40,16,.25)}
+.frame.laptop{width:min(1180px,calc(100vw - 40px));height:760px;border:12px solid #3a2418;border-bottom-width:18px;border-radius:16px;box-shadow:0 20px 40px rgba(90,40,16,.25)}
+.both .frame.laptop{width:min(1000px,calc(100vw - 470px))}
+@media(max-width:900px){.both .frame.laptop{width:calc(100vw - 30px)}}
+@media(max-width:520px){.frame.phone{width:100%;border-width:6px;border-radius:24px;height:760px}.dev{width:100%}}
+.screen{container-type:inline-size;min-height:100%}
+body.live{background:var(--bg)}
+.stage.live{display:block;padding:0}
+.loading{padding:80px 20px;text-align:center;color:var(--muted)}
+
+/* ── app ── */
+.wrap{max-width:1040px;margin:0 auto;padding:18px 16px 36px}
+.stack>*+*{margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 1px 2px rgba(174,77,34,.06)}
+.card.flush{padding:0;overflow:hidden}
+h1{font-size:26px;line-height:1.25;margin:0;font-weight:800;color:var(--orange)}
+h2{font-size:18px;margin:0;font-weight:700}
+h3{font-size:14px;margin:0 0 8px;font-weight:700}
+.muted{color:var(--muted)}.small{font-size:13px}.tiny{font-size:12px}.tab{font-variant-numeric:tabular-nums}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}
+.label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:8px 16px;border-radius:11px;border:1px solid transparent;font-weight:600;font-size:14px;cursor:pointer;text-decoration:none}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,.input:focus-visible,.chk:focus-visible{outline:3px solid rgba(227,128,76,.5);outline-offset:2px}
+.primary{background:var(--brand);color:#fff}.primary:hover:not(:disabled){background:var(--brand-dark)}
+.secondary{background:var(--card);border-color:var(--line)}.secondary:hover:not(:disabled){background:var(--line2)}
+.danger{background:var(--bad);color:#fff}
+.link{background:none;border:0;color:var(--brand-dark);font-weight:600;padding:0;cursor:pointer;font-size:14px}
+.sm{min-height:34px;padding:4px 11px;font-size:13px}.red{color:var(--bad)}.w100{width:100%}
+.input{width:100%;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:11px;padding:8px 12px;font-size:16px}
+.note{border-radius:11px;padding:10px 12px;font-size:14px}
+.note.err{background:var(--bad-bg);color:var(--bad)}.note.ok{background:var(--ok-bg);color:var(--ok)}.note.info{background:var(--brand-light);color:var(--brand-dark)}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.pts{direction:ltr;unicode-bidi:isolate}
+.pill.reg{background:var(--brand-light);color:var(--brand-dark)}.pill.bon{background:var(--bonus-light);color:var(--bonus)}
+.pill.today{background:var(--ok-bg);color:var(--ok)}.pill.lock{background:var(--line2);color:var(--muted)}
+.tok{display:inline-block;flex:none;border-radius:50%;overflow:hidden;background:#fbe3d3;box-shadow:inset 0 0 0 1px rgba(174,77,34,.12);direction:ltr}
+.tok img{display:block;width:165%;margin:-4% 0 0 -9%;image-rendering:pixelated}
+.chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px;padding-inline-end:14px;font-weight:600;font-size:14px;cursor:pointer}
+
+/* login */
+.auth{max-width:440px;margin:0 auto;padding:36px 18px}
+.brand{text-align:center;margin-bottom:20px}
+.brand .duo{display:flex;justify-content:center;gap:2px;height:84px;direction:ltr}
+.brand .duo img{height:84px;image-rendering:pixelated}
+.brand .duo img:nth-child(even){transform:translateY(6px)}
+.switch{display:grid;grid-template-columns:1fr 1fr;background:var(--line2);border-radius:11px;padding:4px;margin-bottom:14px}
+.switch button{border:0;background:none;padding:8px;border-radius:8px;font-weight:600;color:var(--muted);cursor:pointer}
+.switch button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.demo{margin-top:14px;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--muted)}
+.demo button{margin:4px 0 0 6px}
+
+/* character picker */
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.charbtn{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px solid var(--line);background:#fff;border-radius:16px;padding:14px 8px 10px;cursor:pointer;font-weight:700;font-size:14px}
+.charbtn img{height:120px;image-rendering:pixelated}
+.charbtn:hover:not(:disabled){border-color:var(--brand)}
+.charbtn.sel{border-color:var(--brand);background:var(--brand-light)}
+.charbtn:disabled{opacity:.35;filter:grayscale(1);cursor:not-allowed}
+.charbtn small{font-size:11px;color:var(--muted);height:17px}
+
+/* message of the day */
+.quote{position:relative;overflow:hidden;border:0;border-bottom:6px solid var(--orange);text-align:center;padding:22px 18px 18px}
+.quote blockquote{position:relative;margin:4px 0 0;font-size:18px;font-weight:600;line-height:1.5}
+.quote blockquote.ar{font-size:40px;line-height:1.6;color:var(--orange);font-weight:700;font-family:"Geeza Pro","Noto Naskh Arabic","Amiri","Traditional Arabic","Arabic Typesetting",serif}
+.quote .bolt{position:absolute;left:-10px;top:-14px;width:120px;pointer-events:none}
+.quote figcaption,.quote .qlabel{position:relative}
+
+/* day strip + tasks */
+.days{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px 6px}
+.dchip{flex:none;border:1px solid var(--line);background:#fff;border-radius:12px;padding:6px 9px;min-width:62px;cursor:pointer;text-align:center;line-height:1.3}
+.dchip b{display:block;font-size:13px}.dchip span{font-size:11px;color:var(--muted);direction:ltr;unicode-bidi:isolate;display:inline-block}
+.dchip.full{background:var(--ok-bg);border-color:var(--ok-line)}.dchip.full span{color:var(--ok)}
+.dchip.sel{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
+.dchip.today b::after{content:" •";color:var(--orange)}
+.tasks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.task{display:flex;align-items:flex-start;gap:12px;border:1px solid var(--line);border-radius:13px;padding:12px;background:#fff;cursor:pointer;transition:background .2s,border-color .2s}
+.task.done{background:var(--ok-bg);border-color:var(--ok-line)}
+.task.done .tt{text-decoration:line-through;color:var(--muted)}
+.task.locked{cursor:default}
+.task.locked:not(.done){opacity:.65}
+.chk{width:22px;height:22px;margin:3px 0 0;accent-color:var(--orange);flex:none}
+.grp{font-size:14px;font-weight:800;margin:16px 0 8px}
+.grp.reg{color:var(--brand)}.grp.bon{color:var(--bonus)}
+.cd{font-size:22px;font-weight:800;direction:ltr;unicode-bidi:isolate}
+.lockline{display:block;background:var(--line2);border-radius:11px;padding:9px 12px;font-size:14px;margin-top:12px}
+.daynav{display:flex;justify-content:space-between;gap:6px;margin-top:14px}.daynav .btn{white-space:nowrap}
+
+/* ── race track (laid out left-to-right on purpose: finish on the left, start on the right) ── */
+.trackbox{border-radius:18px;overflow:hidden;background:var(--brick);box-shadow:0 6px 16px rgba(124,45,31,.25)}
+.trackscroll{overflow-x:auto;direction:ltr}
+.trackin{min-width:330px}
+.thead{position:relative;height:34px;background:var(--brick-dark);color:#fff;font-size:12px;font-weight:800}
+.thead .tk{position:absolute;top:7px;transform:translateX(50%);opacity:.8;font-variant-numeric:tabular-nums}
+.thead .fl{position:absolute;left:10px;top:7px}.thead .st{position:absolute;right:12px;top:7px}
+.lanes{list-style:none;margin:0;padding:0;max-height:620px;overflow-y:auto}
+.lane{display:flex;position:relative;background:repeating-linear-gradient(90deg,var(--brick) 0 60px,var(--brick2) 60px 120px);border-bottom:3px solid rgba(255,255,255,.9)}
+.lane:last-child{border-bottom:0}
+.lane.me{background:repeating-linear-gradient(90deg,#d06a38 0 60px,#e3804c 60px 120px);box-shadow:inset 0 0 0 3px var(--me)}
+.lnum{order:2;width:36px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.18)}
+.lnum span{width:24px;height:24px;border-radius:50%;background:#fff;color:var(--brick-dark);font-size:12px;font-weight:800;display:grid;place-items:center}
+.lane.me .lnum span{background:var(--me);color:#3a1a08}
+.road{position:relative;flex:1;height:112px;display:block}
+.road.click{cursor:pointer}.road.click:hover{background:rgba(255,255,255,.06)}
+.finish{position:absolute;top:0;bottom:0;left:6px;width:12px;background-image:repeating-conic-gradient(#3a1a08 0% 25%,#fff 0% 50%);background-size:12px 12px}
+.startl{position:absolute;top:0;bottom:0;right:8px;width:4px;background:#fff}
+.runner{position:absolute;top:4px;width:100px;display:flex;flex-direction:column;align-items:center;transition:right 1.2s cubic-bezier(.22,.8,.3,1)}
+.sprite{position:relative;height:70px;display:flex;align-items:flex-end}
+.sprite img{height:70px;image-rendering:pixelated;animation:idle 1.6s ease-in-out infinite;transform-origin:bottom center}
+.sprite::after{content:"";position:absolute;left:18%;right:18%;bottom:-3px;height:7px;border-radius:50%;background:rgba(0,0,0,.28);z-index:-1}
+.runner.moving .sprite img{animation:run .28s steps(2) infinite}
+.runner.back .sprite img{animation:back .5s ease-in-out infinite}
+@keyframes idle{50%{transform:translateY(-2px)}}
+@keyframes run{0%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+@keyframes back{50%{transform:translateY(-2px) rotate(4deg)}}
+.tag{margin-top:5px;background:#fff;border-radius:999px;padding:1px 9px;max-width:100%;display:flex;gap:5px;align-items:baseline;box-shadow:0 1px 3px rgba(0,0,0,.25);white-space:nowrap;direction:rtl}
+.tag b{font-size:12px;overflow:hidden;text-overflow:ellipsis}.tag i{font-style:normal;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lane.me .tag{background:var(--me)}.lane.me .tag i{color:#5a2810}
+.delta{position:absolute;top:0;left:50%;z-index:2;font-weight:800;font-size:14px;padding:1px 8px;border-radius:99px;background:#fff;color:var(--brand);box-shadow:0 2px 6px rgba(0,0,0,.25);pointer-events:none;animation:pop 1.6s forwards;direction:ltr}
+.delta.neg{background:#3a1a08;color:#fff}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,8px)}15%{opacity:1;transform:translate(-50%,0)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
+@media (prefers-reduced-motion:reduce){.runner{transition:none}.sprite img,.runner.moving .sprite img,.runner.back .sprite img{animation:none}}
+
+/* admin */
+.nav{background:#fff;border-bottom:1px solid var(--line)}
+.nav .wrap{padding-top:10px;padding-bottom:10px;display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.tabs button{flex:none;padding:7px 12px;border-radius:8px;border:0;background:none;color:var(--muted);font-weight:600;font-size:14px;cursor:pointer}
+.tabs button.on{background:var(--brand-light);color:var(--brand-dark)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tile .v{font-size:26px;font-weight:800;margin-top:2px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:start;font-size:12px;font-weight:600;color:var(--muted);padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line2);white-space:nowrap;vertical-align:middle}
+td.wrapc{white-space:normal;min-width:170px}
+.num{text-align:end;font-variant-numeric:tabular-nums}
+tr.hl-low{background:var(--warn-bg)}tr.hl-full{background:var(--ok-bg)}
+.pname{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--brand-dark);background:none;border:0;padding:0;cursor:pointer}
+.bar{display:flex;align-items:center;gap:8px}
+.bar i{display:block;width:90px;height:8px;border-radius:99px;background:var(--line2);overflow:hidden}
+.bar i b{display:block;height:100%;background:var(--orange);border-radius:99px}
+.bar span{width:44px;text-align:end;font-variant-numeric:tabular-nums;direction:ltr}
+details.day{background:#fff;border:1px solid var(--line);border-radius:14px}
+details.day+details.day{margin-top:8px}
+details.day summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:12px 16px}
+details.day summary::-webkit-details-marker{display:none}
+.daybody{border-top:1px solid var(--line2);padding:14px 16px;display:grid;gap:14px}
+.tlist{list-style:none;margin:0;padding:0}
+.tlist li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2)}
+.tlist li:last-child{border-bottom:0}
+.form{display:grid;gap:8px;grid-template-columns:minmax(0,4fr) minmax(0,4fr) minmax(70px,1fr) minmax(0,2fr)}
+.form .full{grid-column:1/-1}.form .half{grid-column:span 2}
+.fig{position:relative;height:250px;direction:ltr}.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.tip{position:absolute;top:0;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.12);direction:rtl;white-space:nowrap}
+.center{text-align:center}.show-s{display:none}
+.podium{list-style:none;padding:0;margin:12px auto 0;max-width:380px;text-align:start}
+.podium li{display:flex;justify-content:space-between;padding:4px 10px;border-radius:8px;font-size:14px}
+.podium li.me{background:var(--bonus-light);font-weight:700}
+
+@container (max-width:640px){
+  .wrap{padding:14px 12px 30px}
+  h1{font-size:22px}
+  .quote blockquote{font-size:16px}.quote blockquote.ar{font-size:32px}
+  .form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.form>*{grid-column:1/-1}.form .ptsin,.form .typ{grid-column:span 1}.form .half{grid-column:1/-1}
+  table{font-size:13px}.tile .v{font-size:22px}
+  .road{height:104px}.sprite,.sprite img{height:62px}.runner{width:92px}
+  .hide-s{display:none}.show-s{display:inline}
+  .nav .wrap{justify-content:space-between}.tabs{order:3;flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<div class="pbar" id="pbar"></div>
+<div id="stage" class="stage"></div>
+<script>
+{
+/* ════════════════ constants ════════════════ */
+const RACE_DAYS = 30, ADMIN_NAME = "admin", ADMIN_PW = "admin123", DEMO_PW = "demo1234", DEMO_NAME = "عائشة";
+const KEY = "taskrace-prototype-ar-v1";
+/* LIVE = the published multiplayer game (Supabase).  ?demo = the offline prototype with preview bar and demo data (this browser only). */
+const CFG = window.RACE_CONFIG || null, QS = new URLSearchParams(location.search);
+/* The offline demo (?demo, sample accounts kept only in that browser) is for local design checks only:
+   on the published site it can never be switched on, so no demo login is reachable publicly. */
+const LOCAL_DEV = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const LIVE = !!(CFG && CFG.url && CFG.key && window.supabase) && !(LOCAL_DEV && QS.has("demo"));
+const sb = LIVE ? window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: "taskrace-auth" } }) : null;
+let SKEW = 0;                     // server clock minus device clock (live): the game never trusts the device clock
+const LV = { me: null, standings: [], today: null, loading: false, busy: new Set(), polls: 0 };
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const CHARS = [
+  { id: "grey", name: "الرمادي", img: "avatars/runner-grey.webp" },
+  { id: "black", name: "الأسود", img: "avatars/runner-black.webp" },
+  { id: "pink", name: "الوردي", img: "avatars/runner-pink.webp" },
+  { id: "green", name: "الأخضر", img: "avatars/runner-green.webp" },
+];
+const CH = new Map(CHARS.map((c) => [c.id, c]));
+const tok = (id, size) => CH.has(id) ? `<span class="tok" style="width:${size}px;height:${size}px"><img src="${CH.get(id).img}" alt="${esc(CH.get(id).name)}"></span>` : `<span class="tok" style="width:${size}px;height:${size}px"></span>`;
+const DEFAULT_QUOTE = { text: "فَاسْتَبِقُوا الْخَيْرَاتِ", author: "سورة البقرة · ١٤٨" };
+
+/* Arabic number agreement: 1 → singular, 2 → dual, 3–10 → plural, 11+ → singular (accusative) */
+function nw(n, [one, two, few, many]) {
+  if (n === 1) return one; if (n === 2) return two;
+  return `${n} ${n % 100 >= 3 && n % 100 <= 10 ? few : many}`;
+}
+const W = { step: ["خطوة واحدة", "خطوتان", "خطوات", "خطوة"], task: ["مهمة واحدة", "مهمتان", "مهام", "مهمة"], day: ["يوم واحد", "يومان", "أيام", "يومًا"],
+  min: ["دقيقة", "دقيقتين", "دقائق", "دقيقة"], hour: ["ساعة", "ساعتين", "ساعات", "ساعة"], dayAgo: ["يوم", "يومين", "أيام", "يومًا"], player: ["مشارك واحد", "مشاركان", "مشاركين", "مشاركًا"] };
+
+/* ════════════════ time (race timezone; preview clock can jump days) ════════════════ */
+let ST = null; // the prototype's data store
+const now = () => LIVE ? new Date(Date.now() + SKEW) : new Date(Date.now() + (ST ? ST.sim : 0) * 864e5);
+const isTz = (tz) => { try { new Intl.DateTimeFormat("en-US", { timeZone: tz }); return true; } catch (e) { return false; } };
+const isKey = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && new Date(s + "T00:00:00Z").toISOString().slice(0, 10) === s;
+function keyInTz(d, tz) {
+  const p = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d);
+  const g = (t) => p.find((x) => x.type === t).value;
+  return `${g("year")}-${g("month")}-${g("day")}`;
+}
+const addDays = (k, n) => { const d = new Date(k + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const diffDays = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5);
+function tzOff(d, tz) {
+  const p = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }).formatToParts(d);
+  const g = (t) => +p.find((x) => x.type === t).value;
+  return Date.UTC(g("year"), g("month") - 1, g("day"), g("hour"), g("minute"), g("second")) - Math.floor(d.getTime() / 1000) * 1000;
+}
+function startOfDay(k, tz) { const g = Date.parse(k + "T00:00:00Z"); let r = g - tzOff(new Date(g), tz); r = g - tzOff(new Date(r), tz); return new Date(r); }
+const endOfDay = (k, tz) => startOfDay(addDays(k, 1), tz);
+const LOC = "ar-u-nu-latn-ca-gregory";
+const fmtDate = (k, o = { weekday: "long", day: "numeric", month: "long" }) => new Date(k + "T00:00:00Z").toLocaleDateString(LOC, { ...o, timeZone: "UTC" });
+const fmtShort = (k) => fmtDate(k, { day: "numeric", month: "long" });
+const pct = (n, d) => (d > 0 ? n / d : null);
+const fmtPct = (v) => (v == null ? "—" : Math.round(v * 100) + "%");
+function ago(iso) {
+  if (!iso) return "لم يدخل بعد";
+  const s = Math.max(0, (now() - new Date(iso)) / 1000);
+  if (s < 60) return "الآن"; if (s < 3600) return "منذ " + nw(Math.floor(s / 60), W.min);
+  if (s < 86400) return "منذ " + nw(Math.floor(s / 3600), W.hour); return "منذ " + nw(Math.floor(s / 86400), W.dayAgo);
+}
+function fmtLeft(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+  const p = (n) => String(n).padStart(2, "0");
+  return (d ? d + "d " : "") + `${p(h)}:${p(m)}:${p(x)}`;
+}
+
+/* ════════════════ race clock & rules ════════════════ */
+function clockFor(st = ST.settings, at = now()) {
+  const today = keyInTz(at, st.timezone), start = st.raceStartDate, end = addDays(start, RACE_DAYS - 1);
+  const status = today < start ? "NOT_STARTED" : today > end ? "FINISHED" : "RUNNING";
+  return { today, status, start, end, dayNumber: status === "RUNNING" ? diffDays(start, today) + 1 : null,
+    days: Array.from({ length: RACE_DAYS }, (_, i) => addDays(start, i)),
+    dayEndsAt: endOfDay(today, st.timezone).getTime(), raceStartsAt: startOfDay(start, st.timezone).getTime() };
+}
+const dayNum = (c, k) => { const n = diffDays(c.start, k) + 1; return n >= 1 && n <= RACE_DAYS ? n : null; };
+const editable = (c, k) => dayNum(c, k) !== null && k >= c.today;          // controller: today + future
+const openForTicks = (c, k) => c.status === "RUNNING" && k === c.today;   // players: only today
+
+/* ════════════════ data store (this browser only, for the prototype) ════════════════ */
+function save() { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
+function loadStore() { try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.v === 1 && s.settings && Array.isArray(s.users)) return s; } catch (e) {} return null; }
+async function hashPw(pw, salt) {
+  const data = new TextEncoder().encode(salt + ":" + pw);
+  try { const b = await crypto.subtle.digest("SHA-256", data); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""); }
+  catch (e) { let h = 7; for (const c of data) h = (h * 31 + c) | 0; return "x" + h; }
+}
+const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+async function makeUser(name, pw, role, avatar) {
+  const salt = rid();
+  return { id: rid(), name, salt, hash: await hashPw(pw, salt), role, avatar: avatar || null, joinedAt: now().toISOString(), lastActive: null };
+}
+const DAILY = [
+  ["الصلوات الخمس", "في أوقاتها", 10],
+  ["ورد القرآن", "صفحة على الأقل", 10],
+  ["أذكار الصباح", "", 5],
+  ["أذكار المساء", "", 5],
+  ["بر الوالدين", "خدمة أو اتصال أو كلمة طيبة", 5],
+  ["هدف من عندك", "هدف شخصي تختاره لهذا اليوم", 5],
+];
+const BONUS = [["صدقة ولو بالقليل", ""], ["قيام الليل", "ركعتان على الأقل"], ["صلة رحم", ""], ["صيام تطوّع", ""], ["الدعاء لغيرك بظهر الغيب", ""], ["قراءة تفسير صفحة", ""], ["إماطة الأذى عن الطريق", ""]];
+async function seedDemo() {
+  const tz = "Asia/Dubai", today = keyInTz(new Date(), tz), start = addDays(today, -4);
+  const s = { v: 1, sim: 0, settings: { raceStartDate: start, timezone: tz, trackLength: 1000, unique: false }, users: [], tasks: [], quotes: {}, comps: [] };
+  ST = s;
+  s.users.push(await makeUser(ADMIN_NAME, ADMIN_PW, "ADMIN"));
+  const demo = [[DEMO_NAME, "grey", 0.95], ["مريم", "black", 0.82], ["نور", "pink", 0.7], ["هدى", "green", 0.6], ["سارة", "grey", 0.45]];
+  for (const [n, a] of demo) s.users.push(await makeUser(n, DEMO_PW, "PLAYER", a));
+  for (let i = 0; i < RACE_DAYS; i++) {
+    const date = addDays(start, i), at = new Date(Date.parse(start + "T00:00:00Z") - 864e5).toISOString();
+    for (const [title, description, points] of DAILY) s.tasks.push({ id: rid(), title, description, points, type: "REGULAR", date, createdAt: at });
+    const b = BONUS[i % BONUS.length];
+    s.tasks.push({ id: rid(), title: b[0], description: b[1], points: 10, type: "BONUS", date, createdAt: at });
+  }
+  let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const ps = s.users.filter((u) => u.role === "PLAYER");
+  for (let i = 0; i <= 4; i++) {
+    const date = addDays(start, i), ts = s.tasks.filter((t) => t.date === date);
+    ps.forEach((p, k) => {
+      const skill = demo[k][2];
+      ts.forEach((t, j) => {
+        const chance = i === 4 ? skill * 0.5 : t.type === "BONUS" ? skill * 0.6 : skill;
+        if (rnd() < chance) {
+          const at = new Date(Math.min(startOfDay(date, tz).getTime() + (5 + j * 2 + k * 0.3) * 36e5, Date.now()));
+          s.comps.push({ u: p.id, t: t.id, at: at.toISOString() });
+        }
+      });
+      p.lastActive = new Date(Math.min(startOfDay(date, tz).getTime() + 15 * 36e5, Date.now() - k * 9e5)).toISOString();
+    });
+  }
+  save();
+}
+const user = (id) => ST.users.find((u) => u.id === id);
+const players = () => ST.users.filter((u) => u.role === "PLAYER");
+
+/* ════════════════ stats (steps are always recomputed from completions, so un-ticking a task takes back exactly its steps) ════════════════ */
+function buildDataset() {
+  const st = ST.settings, c = clockFor(st), inRace = new Set(c.days);
+  const tasks = ST.tasks.filter((t) => inRace.has(t.date))
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.type === b.type ? 0 : a.type === "REGULAR" ? -1 : 1) || a.createdAt.localeCompare(b.createdAt));
+  const byId = new Map(tasks.map((t) => [t.id, t]));
+  const ps = players().filter((p) => p.avatar);
+  const pids = new Set(ps.map((p) => p.id));
+  const completions = [];
+  for (const x of ST.comps) {
+    const t = byId.get(x.t), at = new Date(x.at);
+    if (!t || !pids.has(x.u) || isNaN(at) || keyInTz(at, st.timezone) !== t.date) continue;   // only ticks made on the task's own day count
+    completions.push({ userId: x.u, taskId: x.t, at });
+  }
+  return { st, c, tasks, byId, players: ps, completions };
+}
+function indexDs(ds) {
+  const byDate = new Map(), doneBy = new Map(), countBy = new Map();
+  for (const t of ds.tasks) { if (!byDate.has(t.date)) byDate.set(t.date, []); byDate.get(t.date).push(t); }
+  for (const x of ds.completions) {
+    if (!doneBy.has(x.userId)) doneBy.set(x.userId, new Set());
+    doneBy.get(x.userId).add(x.taskId);
+    countBy.set(x.taskId, (countBy.get(x.taskId) || 0) + 1);
+  }
+  return { byDate, doneBy, countBy };
+}
+const elapsed = (c) => c.days.filter((d) => d <= c.today);
+function standings(ds) {
+  const track = ds.st.trackLength, by = new Map();
+  for (const x of ds.completions) { if (!by.has(x.userId)) by.set(x.userId, []); by.get(x.userId).push(x); }
+  const lanes = ds.players.map((p) => {
+    const list = (by.get(p.id) || []).slice().sort((a, b) => a.at - b.at);
+    let steps = 0, fin = null;
+    for (const x of list) { steps += ds.byId.get(x.taskId).points; if (fin === null && steps >= track) fin = x.at.getTime(); }
+    return { id: p.id, name: p.name, avatar: p.avatar, steps, fin };
+  });
+  return rankLanes(lanes, track);
+}
+function rankLanes(lanes, track) {
+  lanes.forEach((l) => { l.position = Math.min(l.steps / track, 1); l.winner = false; l.rank = 0; });
+  lanes.sort((a, b) => b.steps - a.steps || (a.fin ?? Infinity) - (b.fin ?? Infinity) || a.name.localeCompare(b.name, "ar"));
+  const f = lanes.filter((l) => l.fin !== null);
+  if (f.length) f.reduce((w, l) => (l.fin < w.fin ? l : w)).winner = true;   // first to cross, not most steps
+  let r = 0; lanes.forEach((l, i) => { if (i === 0 || l.steps !== lanes[i - 1].steps) r = i + 1; l.rank = r; });
+  return lanes;
+}
+function playerDays(ds, uid, ix = indexDs(ds)) {
+  const done = ix.doneBy.get(uid) || new Set(); let cum = 0;
+  return elapsed(ds.c).map((date) => {
+    const tasks = ix.byDate.get(date) || [], dn = tasks.filter((t) => done.has(t.id)), reg = tasks.filter((t) => t.type === "REGULAR");
+    const steps = dn.reduce((s, t) => s + t.points, 0); cum += steps;
+    return { date, n: ds.c.days.indexOf(date) + 1, total: tasks.length, done: dn.length, regTotal: reg.length, regDone: reg.filter((t) => done.has(t.id)).length,
+      steps, cum, rate: pct(dn.length, tasks.length), doneTasks: dn, missed: tasks.filter((t) => !done.has(t.id)) };
+  });
+}
+function streak(days, today) {
+  let s = 0;
+  for (let i = days.length - 1; i >= 0; i--) {
+    const d = days[i]; if (!d.regTotal) continue;
+    const full = d.regDone === d.regTotal;
+    if (d.date === today) { if (full) s++; continue; }
+    if (!full) break; s++;
+  }
+  return s;
+}
+function analytics(ds) {
+  const ix = indexDs(ds), n = ds.players.length, out = [];
+  for (const date of elapsed(ds.c)) for (const t of ix.byDate.get(date) || []) {
+    const by = ix.countBy.get(t.id) || 0;
+    out.push({ ...t, n: ds.c.days.indexOf(date) + 1, by, rate: pct(by, n), full: n > 0 && by === n, low: false, closed: date < ds.c.today });
+  }
+  const closed = out.filter((t) => t.closed && t.rate !== null), pool = closed.length ? closed : out.filter((t) => t.rate !== null);
+  if (pool.length && !pool.every((t) => t.full)) { const m = Math.min(...pool.map((t) => t.rate)); pool.forEach((t) => (t.low = t.rate === m)); }
+  const perDay = elapsed(ds.c).map((date) => {
+    const ts = ix.byDate.get(date) || []; let c = 0, steps = 0;
+    for (const t of ts) { const k = ix.countBy.get(t.id) || 0; c += k; steps += k * t.points; }
+    return { date, n: ds.c.days.indexOf(date) + 1, count: ts.length, avg: pct(c, ts.length * n), steps, today: date === ds.c.today };
+  });
+  const type = (ty) => { const ts = out.filter((t) => t.type === ty), c = ts.reduce((s, t) => s + t.by, 0); return { tasks: ts.length, c, rate: pct(c, ts.length * n) }; };
+  return { n, tasks: out, perDay, reg: type("REGULAR"), bon: type("BONUS") };
+}
+function csvCell(v) { const s = String(v), safe = /^[=+\-@\t\r]/.test(s) ? "'" + s : s; return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe; }
+function exportCsv(ds) {
+  const ix = indexDs(ds), lanes = standings(ds);
+  const head = ["الترتيب", "المشارك", "الشخصية", ...ds.c.days.map((d, i) => `اليوم ${i + 1} (${d})`), "مجموع الخطوات"];
+  const rows = lanes.map((l) => { const per = new Map(playerDays(ds, l.id, ix).map((d) => [d.date, d.steps])); return [l.rank, l.name, CH.get(l.avatar)?.name || "", ...ds.c.days.map((d) => per.get(d) || 0), l.steps]; });
+  return "﻿" + [head, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+}
+const quoteFor = (date) => ST.quotes[date] || DEFAULT_QUOTE;
+
+/* ════════════════ preview shell: panes (devices) ════════════════ */
+const PV = { show: "both", device: "phone", resetAsk: false };
+const PANES = {
+  player: { key: "player", userId: null, tab: "race", ui: { auth: "login" }, msg: {} },
+  controller: { key: "controller", userId: null, tab: "overview", ui: { auth: "login" }, msg: {} },
+};
+try { Object.assign(PV, JSON.parse(sessionStorage.getItem("trp-pv") || "{}")); } catch (e) {}
+function renderBar() {
+  if (!$("#pbar")) return;
+  const c = ST ? clockFor() : null;
+  const seg = (k, opts) => `<span class="seg">${opts.map(([v, l]) => `<button data-pv="${k}" data-v="${v}" class="${PV[k] === v ? "on" : ""}">${l}</button>`).join("")}</span>`;
+  $("#pbar").innerHTML = `<b>🏁 معاينة النموذج</b>
+    <span class="pgrp"><span>العرض</span>${seg("show", [["player", "شاشة المشارك"], ["controller", "لوحة التحكم"], ["both", "الاثنتان"]])}</span>
+    ${PV.show === "both" ? "" : `<span class="pgrp"><span>الجهاز</span>${seg("device", [["phone", "جوال"], ["laptop", "حاسوب"]])}</span>`}
+    <span class="pgrp"><span>الساعة</span><button class="pbtn" data-pa="day-" title="الرجوع يومًا">→</button>
+      <span class="tab" style="min-width:118px;text-align:center;color:#fff;font-weight:700">${c ? (c.status === "RUNNING" ? "اليوم " + c.dayNumber + " · " + fmtShort(c.today) : c.status === "NOT_STARTED" ? "قبل اليوم الأول" : "بعد اليوم الثلاثين") : ""}</span>
+      <button class="pbtn" data-pa="day+" title="الانتقال إلى اليوم التالي (يمرّ منتصف الليل)">اليوم التالي ←</button>${ST && ST.sim ? `<button class="pbtn" data-pa="day0">التاريخ الفعلي</button>` : ""}</span>
+    <span class="pgrp">${PV.resetAsk ? `<button class="pbtn" data-pa="reset-yes" style="background:#b42318;border-color:#b42318">تأكيد إعادة البدء</button><button class="pbtn" data-pa="reset-no">إلغاء</button>` : `<button class="pbtn" data-pa="reset">إعادة البيانات التجريبية</button>`}</span>
+    <span class="pnote">البيانات التجريبية محفوظة في هذا المتصفح فقط · مشارك: ${DEMO_NAME} / ${DEMO_PW} · مشرف: ${ADMIN_NAME} / ${ADMIN_PW}</span>`;
+}
+function renderStage() {
+  const panes = PV.show === "both" ? [["player", "phone"], ["controller", "laptop"]] : [[PV.show, PV.device]];
+  const stage = $("#stage");
+  stage.className = "stage" + (PV.show === "both" ? " both" : "");
+  stage.innerHTML = panes.map(([k, d]) => `<div class="dev"><div class="cap">${k === "player" ? "شاشة المشارك" : "لوحة التحكم"} · ${d === "phone" ? "جوال" : "حاسوب"}</div>
+    <div class="frame ${d}"><div class="screen" data-pane="${k}"></div></div></div>`).join("");
+  for (const k of Object.keys(TRACKS)) delete TRACKS[k];
+  renderAll();
+}
+
+/* ════════════════ render ════════════════ */
+let raf = 0, DS = null, LANES = [], lastDayKey = "";
+const schedule = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; renderAll(); }); };
+function renderAll() {
+  DS = buildDataset(); lastDayKey = DS.c.today + DS.c.status;
+  LANES = LIVE && LV.me && LV.me.role !== "admin" ? rankLanes(LV.standings.map((x) => ({ ...x })), DS.st.trackLength) : standings(DS);
+  renderBar();
+  document.querySelectorAll(".screen[data-pane]").forEach((root) => renderPane(PANES[root.dataset.pane], root));
+  tick();
+}
+function renderPane(P, root) {
+  const keep = keepInputs(root);
+  root.innerHTML = paneView(P);
+  restoreInputs(root, keep);
+  mountTracks(P, root); drawCharts(P, root);
+}
+function keepInputs(root) {
+  const k = { vals: {}, open: [], had: false, focus: null, scroll: root.parentElement.scrollTop, days: null };
+  root.querySelectorAll("input[id],select[id]").forEach((el) => (k.vals[el.id] = el.type === "checkbox" ? el.checked : el.value));
+  root.querySelectorAll("details[id]").forEach((el) => { k.had = true; if (el.open) k.open.push(el.id); });
+  const a = document.activeElement;
+  if (a && a.id && root.contains(a)) k.focus = { id: a.id, s: a.selectionStart, e: a.selectionEnd };
+  root.querySelectorAll(".days").forEach((el) => (k.days = el.scrollLeft));
+  return k;
+}
+function restoreInputs(root, k) {
+  for (const [id, v] of Object.entries(k.vals)) { const el = root.querySelector("#" + CSS.escape(id)); if (el) { if (el.type === "checkbox") el.checked = v; else el.value = v; } }
+  if (k.had) root.querySelectorAll("details[id]").forEach((el) => (el.open = k.open.includes(el.id)));
+  if (k.focus) { const el = root.querySelector("#" + CSS.escape(k.focus.id)); if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(k.focus.s, k.focus.e); } catch (e) {} } }
+  root.parentElement.scrollTop = k.scroll;
+  // right-to-left strip: scrollLeft is 0 at day 1 (right edge) and negative towards later days
+  root.querySelectorAll(".days").forEach((el) => { el.scrollLeft = k.days != null ? k.days : -el.scrollWidth; });
+}
+function tick() {
+  const t = now().getTime();
+  document.querySelectorAll("[data-cd]").forEach((el) => (el.textContent = fmtLeft(+el.dataset.cd - t)));
+  if (DS) { const c = clockFor(); if (c.today + c.status !== lastDayKey) { lastDayKey = c.today + c.status; if (LIVE) livePoll(true); else schedule(); } }   // midnight → new day, new locks
+}
+setInterval(tick, 1000);
+
+function paneView(P) {
+  if (LIVE && LV.loading) return `<div class="loading">جارٍ التحميل…</div>`;
+  const u = P.userId && user(P.userId);
+  if (!u) { P.userId = null; return authView(P); }
+  if (u.role === "ADMIN") return adminView(P, u);
+  if (!u.avatar || P.tab === "choose") return chooseView(P, u);
+  if (P.tab === "profile") return profileView(P, u);
+  return raceView(P, u);
+}
+const I = (P, s) => P.key + "-" + s;
+
+/* ── auth ── */
+function authView(P) {
+  const m = P.ui.auth;
+  return `<div class="auth"><div class="brand"><div class="duo">${CHARS.map((c) => `<img src="${c.img}" alt="">`).join("")}</div>
+      <h1 style="margin-top:10px">سباق الثلاثين يومًا</h1><p class="muted small" style="margin:4px 0 0">مهام يومية، وخطوات تتقدّم بها، وخط نهاية ينتظر الأسبق.</p></div>
+    <div class="card"><div class="switch"><button data-act="auth" data-id="login" class="${m === "login" ? "on" : ""}">تسجيل الدخول</button><button data-act="auth" data-id="signup" class="${m === "signup" ? "on" : ""}">حساب جديد</button></div>
+      <form data-form="auth">
+        <div><label class="label" for="${I(P, "name")}">الاسم</label><input id="${I(P, "name")}" class="input" autocomplete="username" maxlength="24" required></div>
+        <div style="margin-top:12px"><label class="label" for="${I(P, "pw")}">كلمة المرور</label><input id="${I(P, "pw")}" type="password" class="input" dir="ltr" autocomplete="${m === "login" ? "current-password" : "new-password"}" maxlength="72" required>
+          ${m === "signup" ? `<p class="tiny muted" style="margin:4px 0 0">ستة أحرف على الأقل. لا يتكرر الاسم بين المشاركين.</p>` : ""}</div>
+        ${P.msg.auth ? `<div class="note err" style="margin-top:12px">${esc(P.msg.auth)}</div>` : ""}
+        <button class="btn primary w100" style="margin-top:14px">${m === "login" ? "دخول" : "إنشاء الحساب"}</button></form>
+      ${LIVE ? "" : `<div class="demo">حسابات تجريبية:<br>${P.key === "player"
+        ? `<button class="btn secondary sm" data-act="fill" data-id="${DEMO_NAME}|${DEMO_PW}">${DEMO_NAME} (مشاركة)</button><button class="btn secondary sm" data-act="auth" data-id="signup">إنشاء حساب جديد</button>`
+        : `<button class="btn secondary sm" data-act="fill" data-id="${ADMIN_NAME}|${ADMIN_PW}">${ADMIN_NAME} (لوحة التحكم)</button>`}</div>`}</div></div>`;
+}
+
+/* ── character choice (first time) ── */
+function charGrid(P, selected, act, meId) {
+  const pool = LIVE && LV.me && LV.me.role !== "admin" ? LV.standings : players();
+  const taken = ST.settings.unique ? new Set(pool.filter((p) => p.id !== meId && p.avatar).map((p) => p.avatar)) : new Set();
+  return `<div class="chars">${CHARS.map((c) => {
+    const t = taken.has(c.id), s = selected === c.id;
+    return `<button type="button" class="charbtn ${s ? "sel" : ""}" data-act="${act}" data-id="${c.id}" ${t ? "disabled" : ""} aria-pressed="${s}"><img src="${c.img}" alt=""><span>${c.name}</span><small>${s ? "مختارة" : t ? "محجوزة" : ""}</small></button>`;
+  }).join("")}</div>`;
+}
+function chooseView(P, u) {
+  const pick = P.ui.pick ?? u.avatar;
+  return `<main class="wrap stack" style="max-width:680px"><div><h1>أهلًا ${esc(u.name)}! اختيار الشخصية</h1>
+    <p class="muted small" style="margin:4px 0 0">${ST.settings.unique ? "كل شخصية لمشارك واحد فقط." : "يمكن تغيير الشخصية لاحقًا من الملف الشخصي."}</p></div>
+    <section class="card">${charGrid(P, pick, "pick", u.id)}</section>
+    <section class="card row between"><div class="row">${tok(pick, 44)}<span class="small">${pick ? `الشخصية المختارة: <b>${CH.get(pick).name}</b>` : "اختيار شخصية للمتابعة."}</span></div>
+      <button class="btn primary" data-act="start" ${pick ? "" : "disabled"}>انطلاق ◀</button></section></main>`;
+}
+function profileView(P, u) {
+  return `<main class="wrap stack" style="max-width:680px"><div class="row between"><button class="link" data-act="tab" data-id="race">→ العودة إلى السباق</button><button class="btn secondary sm" data-act="logout">تسجيل الخروج</button></div>
+    <h1>${esc(u.name)}</h1>
+    ${P.msg.profile ? `<div class="note err">${esc(P.msg.profile)}</div>` : ""}
+    <section class="card"><h2 style="margin-bottom:12px">تغيير الشخصية</h2>${charGrid(P, u.avatar, "set-avatar", u.id)}</section></main>`;
+}
+
+/* ── player main screen ── */
+function quoteCard(date) {
+  const q = quoteFor(date);
+  return `<figure class="card quote" style="margin:0"><svg class="bolt" viewBox="0 0 100 130" aria-hidden="true"><path d="M62 0 30 70h26L40 130 86 48H58L78 0z" fill="#f8e1cf"/></svg>
+    <div class="small muted qlabel" style="font-weight:600">رسالة اليوم</div>
+    <blockquote class="${q === DEFAULT_QUOTE ? "ar" : ""}">${q === DEFAULT_QUOTE ? esc(q.text) : `«${esc(q.text)}»`}</blockquote>
+    ${q.author ? `<figcaption class="small muted">${q === DEFAULT_QUOTE ? "" : "— "}${esc(q.author)}</figcaption>` : ""}</figure>`;
+}
+const statusLine = (c) => c.status === "RUNNING" ? `اليوم ${c.dayNumber} من 30 · ${fmtDate(c.today)}` : c.status === "NOT_STARTED" ? `لم يبدأ السباق بعد · اليوم الأول ${fmtDate(c.start)}` : `انتهى السباق في ${fmtDate(c.end)} · الترتيب النهائي`;
+function raceView(P, u) {
+  const c = DS.c, lane = LANES.find((l) => l.id === u.id), winner = LANES.find((l) => l.winner);
+  const ix = indexDs(DS), done = ix.doneBy.get(u.id) || new Set(), myDays = playerDays(DS, u.id, ix);
+  const viewable = c.status === "NOT_STARTED" ? [] : myDays.map((d) => d.date);
+  let day = P.ui.day && viewable.includes(P.ui.day) ? P.ui.day : c.status === "RUNNING" ? c.today : viewable[viewable.length - 1];
+  const isToday = c.status === "RUNNING" && day === c.today;
+  const dts = DS.tasks.filter((t) => t.date === day), dn = dts.filter((t) => done.has(t.id));
+  const earned = dn.reduce((s, t) => s + t.points, 0), avail = dts.reduce((s, t) => s + t.points, 0);
+  const di = viewable.indexOf(day);
+  const group = (title, cls, list) => !list.length ? "" : `<div class="grp ${cls}">${title}</div><ul class="tasks">${list.map((t) => {
+    const d = done.has(t.id), lock = !isToday;
+    return `<li><label class="task ${d ? "done" : ""} ${lock ? "locked" : ""}"><input type="checkbox" class="chk" data-act="toggle" data-id="${esc(t.id)}" ${d ? "checked" : ""} ${lock ? "disabled" : ""}>
+      <span style="flex:1"><span class="tt" style="display:block;font-weight:600">${esc(t.title)}</span>${t.description ? `<span class="small muted" style="display:block">${esc(t.description)}</span>` : ""}</span>
+      <span class="pill ${t.type === "BONUS" ? "bon" : "reg"} pts tab">+${t.points}</span></label></li>`;
+  }).join("")}</ul>`;
+  const strip = viewable.length > 1 ? `<div class="days" role="tablist" aria-label="أيام السباق">${myDays.map((d) => `<button class="dchip ${d.date === day ? "sel" : ""} ${d.total && d.done === d.total ? "full" : ""} ${d.date === c.today ? "today" : ""}" data-act="day" data-id="${d.date}" role="tab" aria-selected="${d.date === day}">
+      <b>يوم ${d.n}</b><span class="tab">${d.done}/${d.total}</span></button>`).join("")}</div>` : "";
+  let middle = "";
+  if (c.status === "NOT_STARTED") middle = `<section class="card center"><h2>لم يبدأ السباق بعد</h2><p class="muted small" style="margin:4px 0">اليوم الأول ${fmtDate(c.start)}. يبدأ بعد</p><div class="cd tab" data-cd="${c.raceStartsAt}" style="font-size:30px"></div></section>`;
+  if (c.status === "FINISHED") middle = `<section class="card center"><h2>انتهى السباق!</h2>
+    ${winner ? `<p style="margin:6px 0 0">🏆 أول من بلغ خط النهاية: <b>${esc(winner.name)}</b></p>` : `<p class="muted small">لم يبلغ أحد خط النهاية — والصدارة لصاحب أكثر الخطوات.</p>`}
+    <ol class="podium">${LANES.slice(0, 10).map((l) => `<li class="${l.id === u.id ? "me" : ""}"><span>${l.rank}. ${esc(l.name)}${l.winner ? " 🏆" : ""}</span><span class="tab">${nw(l.steps, W.step)}</span></li>`).join("")}</ol></section>`;
+  const tasksCard = day ? `<section class="card">${strip}
+    <div class="row between" style="align-items:flex-end"><div><h2>${isToday ? "مهام اليوم" : `اليوم ${dayNum(c, day)} · ${fmtDate(day)}`}</h2>
+      <p class="small muted" style="margin:2px 0 0"><b class="tab" style="color:var(--ink)">${earned}</b> من <span class="tab">${avail}</span> خطوة ${isToday ? "حتى الآن" : "في ذلك اليوم"}</p></div>
+      ${isToday ? `<div style="text-align:end"><div class="tiny muted" style="font-weight:600">يُغلق اليوم بعد</div><div class="cd tab" data-cd="${c.dayEndsAt}"></div></div>` : `<span class="pill lock">🔒 مُغلق</span>`}</div>
+    ${P.msg.race ? `<div class="note err" style="margin-top:12px">${esc(P.msg.race)}</div>` : ""}
+    ${dts.length ? group("المهام الأساسية", "reg", dts.filter((t) => t.type === "REGULAR")) + group("مهمة إضافية", "bon", dts.filter((t) => t.type === "BONUS")) : `<p class="small muted" style="margin:14px 0 0">لا مهام في هذا اليوم.</p>`}
+    ${!isToday ? `<div class="lockline">🔒 انتهى هذا اليوم. المُنجَز: <b>${dn.length} من ${dts.length}</b>، والمكتسب: <b>${nw(earned, W.step)}</b>.</div>` : ""}
+    ${viewable.length > 1 ? `<div class="daynav"><button class="btn secondary sm" data-act="day" data-id="${viewable[di - 1] || ""}" ${di > 0 ? "" : "disabled"}>→ السابق</button>
+      ${!isToday && c.status === "RUNNING" ? `<button class="btn primary sm" data-act="day" data-id="">اليوم الحالي</button>` : ""}
+      <button class="btn secondary sm" data-act="day" data-id="${viewable[di + 1] || ""}" ${di < viewable.length - 1 ? "" : "disabled"}>التالي ←</button></div>` : ""}</section>` : "";
+  return `<main class="wrap stack">
+    <header class="row between"><div><h1>🏁 سباق المهام</h1><p class="muted small" style="margin:4px 0 0">${statusLine(c)}</p></div>
+      <button class="chip" data-act="tab" data-id="profile">${tok(u.avatar, 32)}<span style="max-width:7rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(u.name)}</span><span class="muted tab">${lane ? lane.steps : 0}</span></button></header>
+    ${quoteCard(c.status === "NOT_STARTED" ? c.start : c.status === "FINISHED" ? c.end : c.today)}
+    ${middle}${tasksCard}
+    <section class="stack"><div class="row between"><h2>مضمار السباق</h2>${winner && c.status !== "FINISHED" ? `<span class="small">🏆 أول الواصلين: ${esc(winner.name)}</span>` : ""}</div>
+      <div data-track></div><p class="tiny muted" style="margin:6px 0 0">تحديث مباشر · ينتهي كل يوم عند منتصف الليل بتوقيت ${esc(DS.st.timezone)}.</p></section></main>`;
+}
+
+/* ── race track (keyed per pane so runners slide forwards and back) ── */
+const TRACKS = {};
+const RW = 100, PAD = 16, LN = 36;
+const rightFor = (pos, w = RW) => `calc(${PAD}px + ${pos} * (100% - ${PAD * 2 + w}px))`;
+function mountTracks(P, root) {
+  const slot = root.querySelector("[data-track]"); if (!slot) return;
+  if (!LANES.length) { slot.innerHTML = `<p class="small muted">لا مشاركين بعد.</p>`; return; }
+  let T = TRACKS[P.key];
+  if (!T) {
+    const box = document.createElement("div"); box.className = "trackbox";
+    box.innerHTML = `<div class="trackscroll"><div class="trackin"><div class="thead"></div><ol class="lanes"></ol></div></div>`;
+    T = TRACKS[P.key] = { box, lanes: new Map(), scrolled: false };
+  }
+  const meId = user(P.userId)?.role === "PLAYER" ? P.userId : null, click = P.key === "controller" || user(P.userId)?.role === "ADMIN";
+  const tl = DS.st.trackLength;
+  T.box.querySelector(".thead").innerHTML = `<span class="fl">🏁 خط النهاية</span>${[0.25, 0.5, 0.75].map((f) => `<span class="tk hide-s" style="right:calc(${LN + PAD + RW / 2}px + ${f} * (100% - ${LN + PAD * 2 + RW}px))">${Math.round(tl * f)}</span>`).join("")}<span class="st">البداية</span>`;
+  const ol = T.box.querySelector(".lanes"), seen = new Set();
+  LANES.forEach((l) => {
+    seen.add(l.id);
+    let e = T.lanes.get(l.id);
+    if (!e) {
+      const li = document.createElement("li"); li.className = "lane";
+      li.innerHTML = `<div class="lnum"><span></span></div><div class="road"><div class="finish"></div><div class="startl"></div>
+        <div class="runner" style="right:${rightFor(0)}"><div class="sprite"><img alt=""></div><div class="tag"><b></b><i></i></div></div></div>`;
+      e = { li, runner: li.querySelector(".runner"), pos: 0, steps: null, avatar: null, t: 0 };
+      T.lanes.set(l.id, e);
+      requestAnimationFrame(() => requestAnimationFrame(() => move(e, e.pos, 1)));
+    }
+    e.li.classList.toggle("me", l.id === meId);
+    e.li.querySelector(".lnum span").textContent = l.winner ? "🏆" : l.rank;
+    const road = e.li.querySelector(".road"); road.classList.toggle("click", click);
+    road.dataset.act = click ? "open-player" : ""; road.dataset.id = l.id; road.setAttribute("aria-label", `${l.name}: ${nw(l.steps, W.step)}`);
+    if (e.avatar !== l.avatar) { const img = e.li.querySelector(".sprite img"); img.src = CH.get(l.avatar)?.img || ""; img.alt = CH.get(l.avatar)?.name || ""; e.avatar = l.avatar; }
+    e.li.querySelector(".tag b").textContent = l.name;
+    e.li.querySelector(".tag i").textContent = l.steps;
+    if (e.steps !== null && e.steps !== l.steps) showDelta(e, l.steps - e.steps);
+    e.steps = l.steps;
+    if (e.pos !== l.position) { const dir = l.position > e.pos ? 1 : -1; e.pos = l.position; if (e.li.isConnected) move(e, l.position, dir); }
+    ol.appendChild(e.li);
+  });
+  for (const [id, e] of T.lanes) if (!seen.has(id)) { e.li.remove(); T.lanes.delete(id); }
+  slot.appendChild(T.box);
+  if (!T.scrolled) { const s = T.box.querySelector(".trackscroll"); s.scrollLeft = s.scrollWidth; T.scrolled = true; }
+}
+function move(e, pos, dir) {
+  e.runner.style.right = rightFor(pos);
+  e.runner.classList.remove("moving", "back"); e.runner.classList.add(dir < 0 ? "back" : "moving"); clearTimeout(e.t);
+  e.t = setTimeout(() => e.runner.classList.remove("moving", "back"), 1250);   // run cycle while sliding
+}
+function showDelta(e, d) {
+  const b = document.createElement("span"); b.className = "delta" + (d < 0 ? " neg" : "");
+  b.textContent = (d > 0 ? "+" : "−") + Math.abs(d);
+  e.runner.appendChild(b); setTimeout(() => b.remove(), 1700);
+}
+
+/* ── Control Center ── */
+const TABS = [["overview", "نظرة عامة"], ["tasks", "المهام"], ["analytics", "التحليلات"], ["settings", "الإعدادات"]];
+const tile = (label, v, hint = "") => `<div class="card tile"><div class="small muted" style="font-weight:600">${label}</div><div class="v tab">${v}</div>${hint ? `<div class="tiny muted">${hint}</div>` : ""}</div>`;
+const bar = (v) => `<div class="bar"><i><b style="width:${Math.round((v || 0) * 100)}%"></b></i><span>${fmtPct(v)}</span></div>`;
+const pname = (l) => `<button class="pname" data-act="open-player" data-id="${esc(l.id)}">${tok(l.avatar, 28)}${esc(l.name)}</button>`;
+function adminView(P, u) {
+  const tab = TABS.some(([k]) => k === P.tab) ? P.tab : "overview";
+  const body = tab === "tasks" ? tasksView(P) : tab === "analytics" ? analyticsView(P) : tab === "settings" ? settingsView(P) : P.ui.player && user(P.ui.player) ? playerDetail(P, P.ui.player) : overview(P);
+  return `<header class="nav"><div class="wrap"><b>🎛️ لوحة التحكم</b><nav class="tabs">${TABS.map(([k, l]) => `<button data-act="tab" data-id="${k}" class="${k === tab ? "on" : ""}">${l}</button>`).join("")}</nav>
+    <button class="btn secondary sm" data-act="logout">تسجيل الخروج</button></div></header><main class="wrap">${body}</main>`;
+}
+function overview(P) {
+  const ix = indexDs(DS);
+  const rows = LANES.map((l) => {
+    const days = playerDays(DS, l.id, ix), tot = days.reduce((a, d) => [a[0] + d.done, a[1] + d.total], [0, 0]), td = days.find((d) => d.date === DS.c.today), st = streak(days, DS.c.today);
+    return `<tr><td class="tab muted">${l.winner ? "🏆" : l.rank}</td><td>${pname(l)}</td><td class="num"><b>${l.steps}</b></td><td class="num">${fmtPct(td ? td.rate : null)}</td>
+      <td class="num">${fmtPct(pct(tot[0], tot[1]))}</td><td class="num">${st ? "🔥 " + st : "0"}</td><td class="muted">${ago(user(l.id).lastActive)}</td></tr>`;
+  }).join("");
+  return `<div class="stack"><div><h1>ملخص السباق</h1><p class="muted small" style="margin:4px 0 0">${statusLine(DS.c)}</p></div>
+    <div data-track></div>
+    <section class="card flush scroll"><table><thead><tr><th>#</th><th>المشارك</th><th class="num">مجموع الخطوات</th><th class="num">اليوم</th><th class="num">الإجمالي</th><th class="num">التتابع</th><th>آخر نشاط</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="7" class="center muted">لا مشاركين بعد.</td></tr>`}</tbody></table></section>
+    <p class="tiny muted">التتابع: أيام متتالية أُنجزت فيها كل المهام الأساسية. نسبة الإنجاز تشمل المهام الأساسية والإضافية. للاطلاع على سجل أحد المشاركين: الضغط على اسمه أو على مساره.</p></div>`;
+}
+const CHARTS = { player: {}, controller: {} };
+function playerDetail(P, id) {
+  const p = user(id), l = LANES.find((x) => x.id === id) || { steps: 0, rank: "–", position: 0, winner: false };
+  const days = playerDays(DS, id), tot = days.reduce((a, d) => [a[0] + d.done, a[1] + d.total], [0, 0]), stk = streak(days, DS.c.today);
+  CHARTS[P.key].cum = { points: days.map((d) => ({ label: String(d.n), name: "اليوم " + d.n, value: d.cum })), yMax: Math.max(DS.st.trackLength, l.steps), fmt: (v) => String(Math.round(v)), aria: "الخطوات التراكمية" };
+  const conf = P.ui.confirm === "remove:" + id;
+  return `<div class="stack"><button class="link" data-act="close-player">→ نظرة عامة</button>
+    <div class="row">${tok(p.avatar, 64)}<div><h1>${esc(p.name)} ${l.winner ? "🏆" : ""}</h1><p class="small muted" style="margin:4px 0 0">انضم في ${new Date(p.joinedAt).toLocaleDateString(LOC)} · آخر نشاط ${ago(p.lastActive)}</p></div></div>
+    <div class="tiles">${tile("مجموع الخطوات", l.steps, `${Math.round(l.position * 100)}% من ${DS.st.trackLength}`)}${tile("الترتيب", l.rank)}${tile("نسبة الإنجاز", fmtPct(pct(tot[0], tot[1])), `${tot[0]} من ${tot[1]} مهمة`)}${tile("التتابع الحالي", stk ? nw(stk, W.day) : "0")}</div>
+    <section class="card"><h2 style="margin-bottom:8px">الخطوات التراكمية</h2><div class="fig" data-chart="cum"></div><p class="tiny muted" style="margin:6px 0 0">المحور الأفقي: رقم اليوم.</p></section>
+    <section class="card flush scroll"><table><thead><tr><th>اليوم</th><th class="num">المُنجز</th><th class="num">الخطوات</th><th class="num">التراكمي</th><th>ما أُنجز</th><th>ما فات</th></tr></thead><tbody>
+      ${days.slice().reverse().map((d) => `<tr><td><b>اليوم ${d.n}</b> <span class="muted">${fmtShort(d.date)}</span></td><td class="num"><span class="ltr">${d.done}/${d.total}</span> <span class="muted">(${fmtPct(d.rate)})</span></td>
+        <td class="num"><b>${d.steps}</b></td><td class="num">${d.cum}</td><td class="wrapc small" style="color:var(--ok)">${d.doneTasks.map((t) => `${esc(t.title)} (+${t.points})`).join("، ") || "—"}</td>
+        <td class="wrapc small muted">${d.missed.map((t) => esc(t.title)).join("، ") || "—"}</td></tr>`).join("") || `<tr><td colspan="6" class="center muted">لم يبدأ السباق بعد.</td></tr>`}</tbody></table></section>
+    <section class="card"><h3>إدارة الحساب</h3>
+      ${P.msg.acct ? `<div class="note ${P.msg.acctOk ? "ok" : "err"}" style="margin-bottom:10px">${esc(P.msg.acct)}</div>` : ""}
+      <form data-form="acct" data-id="${esc(id)}" class="row" style="align-items:flex-end">
+        <label style="flex:2;min-width:160px"><span class="label">الاسم</span><input id="${I(P, "acct-name-" + id)}" class="input" maxlength="24" value="${esc(p.name)}" required></label>
+        <label style="flex:1;min-width:120px"><span class="label">الشخصية</span><select id="${I(P, "acct-av-" + id)}" class="input">${CHARS.map((c) => `<option value="${c.id}" ${p.avatar === c.id ? "selected" : ""}>${c.name}</option>`).join("")}</select></label>
+        <button class="btn secondary">حفظ</button></form>
+      <form data-form="pw" data-id="${esc(id)}" class="row" style="align-items:flex-end;margin-top:12px">
+        <label style="flex:2;min-width:160px"><span class="label">كلمة مرور جديدة للمشارك (6 أحرف على الأقل)</span><input id="${I(P, "acct-pw-" + id)}" type="text" dir="ltr" class="input" autocomplete="off" maxlength="72" required></label>
+        <button class="btn secondary">تعيين كلمة المرور</button></form>
+      <p class="tiny muted" style="margin:8px 0 0">بعد تعيين كلمة مرور جديدة يُسجَّل خروج المشارك من كل أجهزته، ويدخل بالكلمة الجديدة.</p></section>
+    <section class="card"><h3>الإشراف</h3><p class="small muted" style="margin:0 0 10px">حذف المشارك يحذف حسابه وكل تقدّمه.</p>
+      ${conf ? `<div class="row"><button class="btn danger sm" data-act="remove-player" data-id="${esc(id)}">تأكيد حذف ${esc(p.name)}</button><button class="btn secondary sm" data-act="confirm" data-id="">إلغاء</button></div>`
+        : `<button class="btn secondary sm red" data-act="confirm" data-id="remove:${esc(id)}">حذف المشارك…</button>`}</section></div>`;
+}
+function taskForm(P, prefix, t = { title: "", description: "", points: 5, type: "REGULAR" }, extra = "") {
+  const id = (s) => I(P, prefix + "-" + s);
+  return `<input id="${id("title")}" class="input" placeholder="عنوان المهمة" maxlength="120" value="${esc(t.title)}" required>
+    <input id="${id("desc")}" class="input" placeholder="وصف (اختياري)" maxlength="1000" value="${esc(t.description)}">
+    <input id="${id("pts")}" class="input ptsin" type="number" min="1" max="1000" title="الخطوات" value="${t.points}" required>
+    <select id="${id("type")}" class="input typ"><option value="REGULAR" ${t.type === "REGULAR" ? "selected" : ""}>أساسية</option><option value="BONUS" ${t.type === "BONUS" ? "selected" : ""}>إضافية</option></select>${extra}`;
+}
+function tasksView(P) {
+  const c = DS.c, first = c.days.find((d) => editable(c, d)), counts = indexDs(DS).countBy, n = DS.players.length, M = P.msg;
+  const bulk = first ? `<section class="card"><h2>إضافة جماعية</h2><p class="small muted" style="margin:4px 0 12px">إضافة المهمة نفسها إلى كل يوم ضمن فترة محددة (مثل عادة يومية طوال السباق).</p>
+    <form data-form="bulk" class="form">${taskForm(P, "bulk", undefined, `
+      <label class="half"><span class="label">من</span><input id="${I(P, "bulk-from")}" type="date" class="input" min="${first}" max="${c.end}" value="${first}" required></label>
+      <label class="half"><span class="label">إلى</span><input id="${I(P, "bulk-to")}" type="date" class="input" min="${first}" max="${c.end}" value="${c.end}" required></label>`)}
+      <div class="full row"><button class="btn primary">إضافة إلى كل الأيام</button>${M.bulk ? `<span class="small ${M.bulkOk ? "" : "red"}">${esc(M.bulk)}</span>` : ""}</div></form></section>`
+    : `<p class="card small muted">انتهى السباق — كل الأيام مُغلقة.</p>`;
+  const day = (d, i) => {
+    const ts = DS.tasks.filter((t) => t.date === d), ed = editable(c, d), isToday = d === c.today, q = ST.quotes[d];
+    const items = ts.map((t) => {
+      if (P.ui.editing === t.id) return `<li><form data-form="edit" data-id="${esc(t.id)}" class="form" style="width:100%">${taskForm(P, "edit-" + t.id, t)}
+        <div class="full row"><button class="btn primary sm">حفظ</button><button type="button" class="btn secondary sm" data-act="edit" data-id="">إلغاء</button></div></form></li>`;
+      const by = counts.get(t.id) || 0, conf = P.ui.confirm === "del:" + t.id;
+      return `<li><span class="pill ${t.type === "BONUS" ? "bon" : "lock"}">${t.type === "BONUS" ? "إضافية" : "أساسية"}</span>
+        <span style="flex:1;min-width:140px"><b style="font-weight:600">${esc(t.title)}</b>${t.description ? `<span class="tiny muted" style="display:block">${esc(t.description)}</span>` : ""}</span>
+        <span class="small tab pts"><b>+${t.points}</b></span><span class="tiny muted tab">أنجزها <span class="ltr">${by}/${n}</span></span>
+        ${ed ? conf ? `<span class="row" style="gap:6px"><span class="tiny red">${by ? `سيخسر ${nw(by, W.player)} ${nw(t.points, W.step)}.` : "حذف المهمة؟"}</span><button class="btn danger sm" data-act="delete-task" data-id="${esc(t.id)}">حذف</button><button class="btn secondary sm" data-act="confirm" data-id="">إبقاء</button></span>`
+          : `<span class="row" style="gap:6px"><button class="btn secondary sm" data-act="edit" data-id="${esc(t.id)}">تعديل</button><button class="btn secondary sm red" data-act="confirm" data-id="del:${esc(t.id)}">حذف</button></span>` : ""}</li>`;
+    }).join("") || `<li class="small muted">لا مهام.</li>`;
+    return `<details class="day" id="${I(P, "day-" + d)}" ${isToday ? "open" : ""}><summary><b>اليوم ${i + 1}</b><span class="small muted">${fmtDate(d)}</span>
+        <span class="pill ${isToday ? "today" : ed ? "reg" : "lock"}">${isToday ? "الحالي" : ed ? "قادم" : "🔒 مُغلق"}</span>
+        <span class="small muted tab" style="margin-inline-start:auto">${nw(ts.length, W.task)} · ${nw(ts.reduce((s, t) => s + t.points, 0), W.step)}${q ? " · 💬" : ""}</span></summary>
+      <div class="daybody">${M["day-" + d] ? `<div class="note err">${esc(M["day-" + d])}</div>` : ""}<ul class="tlist">${items}</ul>
+        ${ed ? `<div><div class="label">إضافة مهمة</div><form data-form="add" data-date="${d}" class="form">${taskForm(P, "add-" + d)}<div class="full"><button class="btn primary sm">إضافة المهمة</button></div></form></div>
+        <form data-form="quote" data-date="${d}" class="form"><div class="label full" style="margin:0">رسالة اليوم ${q ? "(مثبّتة)" : "(إن تُركت فارغة تظهر الآية: فاستبقوا الخيرات)"}</div>
+          <input id="${I(P, "q-" + d)}" class="input half" placeholder="النص" maxlength="400" value="${esc(q?.text || "")}" required>
+          <input id="${I(P, "qa-" + d)}" class="input" placeholder="المصدر" maxlength="80" value="${esc(q?.author || "")}">
+          <div class="row" style="gap:6px"><button class="btn secondary sm">حفظ</button>${q ? `<button type="button" class="btn secondary sm red" data-act="unpin" data-id="${d}" title="إزالة الرسالة المثبّتة">✕</button>` : ""}</div></form>`
+        : q ? `<p class="small muted" style="margin:0">💬 «${esc(q.text)}» ${q.author ? "— " + esc(q.author) : ""}</p>` : ""}</div></details>`;
+  };
+  return `<div class="stack"><div><h1>إدارة المهام</h1><p class="muted small" style="margin:4px 0 0">السباق: ${fmtShort(c.start)} – ${fmtShort(c.end)}. الأيام الماضية مُغلقة. كل مهمة تُطبَّق على جميع المشاركين.</p></div>
+    ${bulk}<div>${c.days.map(day).join("")}</div></div>`;
+}
+function analyticsView(P) {
+  const a = analytics(DS), closed = a.perDay.filter((d) => !d.today && d.avg !== null), M = P.msg;
+  const avg = closed.length ? closed.reduce((s, d) => s + d.avg, 0) / closed.length : null;
+  const full = a.tasks.filter((t) => t.full), low = a.tasks.filter((t) => t.low);
+  CHARTS[P.key].trend = { points: a.perDay.map((d) => ({ label: String(d.n), name: "اليوم " + d.n, value: d.avg === null ? null : d.avg * 100 })), yMax: 100, fmt: (v) => Math.round(v) + "%", aria: "متوسط الإنجاز لكل يوم" };
+  return `<div class="stack"><div class="row between" style="align-items:flex-end"><div><h1>التحليلات</h1><p class="muted small" style="margin:4px 0 0">${nw(a.n, W.player)} · الإنجاز = عدد من أنجز ÷ عدد المشاركين</p></div>
+      <span class="row" style="gap:8px"><button class="btn primary" data-act="download-csv">تنزيل CSV</button><button class="btn secondary" data-act="copy-csv">نسخ CSV</button></span></div>
+    ${M.csv ? `<div class="note ${M.csvOk ? "ok" : "err"}">${esc(M.csv)}</div>` : ""}
+    <div class="tiles">${tile("المشاركون", a.n)}${tile("إنجاز المهام الأساسية", fmtPct(a.reg.rate), `${a.reg.c} إنجاز · ${nw(a.reg.tasks, W.task)}`)}${tile("إنجاز المهام الإضافية", fmtPct(a.bon.rate), `${a.bon.c} إنجاز · ${nw(a.bon.tasks, W.task)}`)}${tile("متوسط الإنجاز اليومي", fmtPct(avg), "الأيام المنتهية فقط")}</div>
+    <section class="card"><h2 style="margin-bottom:8px">منحنى الإنجاز اليومي</h2><div class="fig" data-chart="trend"></div><p class="tiny muted" style="margin:6px 0 0">المحور الأفقي: رقم اليوم.</p></section>
+    <div class="two"><section class="card"><h2>✅ أنجزها الجميع (${full.length})</h2><ul class="small" style="margin:8px 0 0;padding-inline-start:18px">${full.map((t) => `<li>اليوم ${t.n}: ${esc(t.title)}</li>`).join("") || `<li class="muted">لا توجد مهمة أنجزها الجميع بعد.</li>`}</ul></section>
+      <section class="card"><h2>⚠️ الأقل إنجازًا</h2><ul class="small" style="margin:8px 0 0;padding-inline-start:18px">${low.map((t) => `<li>اليوم ${t.n}: ${esc(t.title)} — <b>${fmtPct(t.rate)}</b></li>`).join("") || `<li class="muted">لا شيء يستدعي التنبيه.</li>`}</ul>
+        <p class="tiny muted" style="margin:8px 0 0">يُحسب على الأيام المنتهية؛ وقبل انتهاء أي يوم، على اليوم الحالي حتى الآن.</p></section></div>
+    <section class="card flush scroll"><h2 style="padding:16px 16px 4px">حسب اليوم</h2><table><thead><tr><th>اليوم</th><th class="num">المهام</th><th>متوسط الإنجاز</th><th class="num">الخطوات المكتسبة</th></tr></thead><tbody>
+      ${a.perDay.slice().reverse().map((d) => `<tr><td><b>اليوم ${d.n}</b> <span class="muted">${fmtShort(d.date)}</span> ${d.today ? `<span class="tiny" style="color:var(--ok)">(الحالي)</span>` : ""}</td><td class="num">${d.count}</td><td>${bar(d.avg)}</td><td class="num"><b>${d.steps}</b></td></tr>`).join("") || `<tr><td colspan="4" class="center muted">لم يبدأ السباق بعد.</td></tr>`}</tbody></table></section>
+    <section class="card flush scroll"><h2 style="padding:16px 16px 4px">حسب المهمة</h2><table><thead><tr><th>اليوم</th><th>المهمة</th><th>النوع</th><th class="num">الخطوات</th><th class="num">أنجزها</th><th>النسبة</th><th></th></tr></thead><tbody>
+      ${a.tasks.slice().reverse().map((t) => `<tr class="${t.low ? "hl-low" : t.full ? "hl-full" : ""}"><td class="tab">${t.n}</td><td class="wrapc">${esc(t.title)}</td><td class="tiny">${t.type === "BONUS" ? "إضافية" : "أساسية"}</td><td class="num">${t.points}</td><td class="num"><span class="ltr">${t.by}/${a.n}</span></td><td>${bar(t.rate)}</td>
+        <td class="tiny" style="font-weight:600">${t.full ? "✅ الجميع" : t.low ? "⚠️ الأقل" : !t.closed ? "جارٍ" : ""}</td></tr>`).join("") || `<tr><td colspan="7" class="center muted">لا مهام بعد.</td></tr>`}</tbody></table></section>
+    <section class="card flush scroll"><h2 style="padding:16px 16px 4px">لوحة الصدارة</h2><table><thead><tr><th>#</th><th>المشارك</th><th class="num">الخطوات</th><th>التقدّم</th></tr></thead><tbody>
+      ${LANES.map((l) => `<tr><td class="tab">${l.winner ? "🏆" : l.rank}</td><td>${pname(l)}</td><td class="num"><b>${l.steps}</b></td><td>${bar(l.position)}</td></tr>`).join("") || `<tr><td colspan="4" class="center muted">لا مشاركين بعد.</td></tr>`}</tbody></table></section></div>`;
+}
+function settingsView(P) {
+  const st = DS.st, c = DS.c, M = P.msg, r = P.ui.resetOpen;
+  return `<div class="stack"><h1>الإعدادات</h1>
+    <form data-form="settings" class="card" style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))">
+      <label><span class="label">تاريخ بدء السباق (اليوم الأول)</span><input id="${I(P, "set-start")}" type="date" class="input" value="${st.raceStartDate}" required></label>
+      <label><span class="label">المنطقة الزمنية (IANA)</span><input id="${I(P, "set-tz")}" class="input" dir="ltr" list="${I(P, "tzs")}" value="${esc(st.timezone)}" required>
+        <datalist id="${I(P, "tzs")}">${["Asia/Dubai", "Asia/Riyadh", "Asia/Kuwait", "Asia/Qatar", "Africa/Cairo", "Asia/Amman", "Europe/London", "UTC"].map((t) => `<option value="${t}">`).join("")}</datalist></label>
+      <label><span class="label">طول المضمار (بالخطوات)</span><input id="${I(P, "set-track")}" type="number" min="10" max="100000" class="input" value="${st.trackLength}" required></label>
+      <label class="row small" style="grid-column:1/-1;gap:8px"><input id="${I(P, "set-unique")}" type="checkbox" ${st.unique ? "checked" : ""}> لكل شخصية مشارك واحد فقط</label>
+      <div class="row" style="grid-column:1/-1"><button class="btn primary">حفظ الإعدادات</button>${M.set ? `<span class="small ${M.setOk ? "" : "red"}">${esc(M.set)}</span>` : ""}</div>
+      <p class="tiny muted" style="grid-column:1/-1;margin:0">يمتد السباق من ${fmtDate(c.start)} إلى ${fmtDate(c.end)} (30 يومًا). ينتهي كل يوم عند منتصف الليل بتوقيت ${esc(st.timezone)}. لا يمكن تغيير تاريخ البدء ولا المنطقة الزمنية بعد أول إنجاز إلا بإعادة ضبط السباق.</p></form>
+    <section class="card" style="border-color:#f3c9ad"><h2 class="red">منطقة الخطر: إعادة ضبط السباق</h2>
+      <p class="small muted" style="margin:6px 0 0">تُحذف كل الإنجازات (يعود الجميع إلى صفر). تبقى الحسابات والشخصيات.</p>
+      ${!r ? `<button class="btn secondary red" style="margin-top:12px" data-act="reset-open">إعادة ضبط السباق…</button>` : `<form data-form="reset" style="display:grid;gap:8px;margin-top:12px">
+        <label class="row small" style="gap:8px"><input id="${I(P, "reset-tasks")}" type="checkbox" checked> حذف كل المهام أيضًا</label>
+        <label class="small">للتأكيد، أدخل كلمة <b>تأكيد</b><input id="${I(P, "reset-confirm")}" class="input" style="max-width:240px;display:block;margin-top:4px" autocomplete="off"></label>
+        <div class="row"><button class="btn danger">إعادة ضبط السباق</button><button type="button" class="btn secondary" data-act="reset-close">إلغاء</button></div></form>`}
+      ${M.reset ? `<p class="small" style="margin:8px 0 0">${esc(M.reset)}</p>` : ""}</section></div>`;
+}
+
+/* ── charts ── */
+const chartObs = { player: [], controller: [] };
+function drawCharts(P, root) {
+  chartObs[P.key].forEach((o) => o.disconnect()); chartObs[P.key] = [];
+  root.querySelectorAll("[data-chart]").forEach((fig) => {
+    const cfg = CHARTS[P.key][fig.dataset.chart]; if (!cfg) return;
+    const ro = new ResizeObserver(() => lineChart(fig, cfg)); ro.observe(fig); chartObs[P.key].push(ro);
+  });
+}
+function lineChart(fig, { points, yMax, fmt, aria }) {
+  const Wd = fig.clientWidth, H = fig.clientHeight; if (!Wd) return;
+  if (!points.length) { fig.innerHTML = `<p class="small muted">لا بيانات بعد.</p>`; return; }
+  const narrow = Wd < 520, m = { t: 12, r: 16, b: 26, l: narrow ? 40 : 48 }, iw = Wd - m.l - m.r, ih = H - m.t - m.b;
+  const max = yMax || Math.max(1, ...points.map((p) => p.value || 0));
+  const x = (i) => m.l + (points.length < 2 ? iw / 2 : (i / (points.length - 1)) * iw), y = (v) => m.t + ih - (v / max) * ih;
+  let d = "", pen = false;
+  points.forEach((p, i) => { if (p.value === null) { pen = false; return; } d += `${pen ? "L" : "M"}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`; pen = true; });
+  const every = Math.max(1, Math.ceil(points.length / (narrow ? 5 : 10)));
+  fig.innerHTML = `<svg role="img" aria-label="${esc(aria)}">${[0, .25, .5, .75, 1].map((f) => `<line x1="${m.l}" x2="${Wd - m.r}" y1="${y(f * max)}" y2="${y(f * max)}" stroke="#f0e0d2"/>
+    <text x="${m.l - 6}" y="${y(f * max)}" text-anchor="end" dominant-baseline="middle" font-size="11" fill="#7a6f69">${esc(fmt(f * max))}</text>`).join("")}
+    ${points.map((p, i) => i % every === 0 || i === points.length - 1 ? `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#7a6f69">${esc(p.label)}</text>` : "").join("")}
+    <path d="${d}" fill="none" stroke="#e3804c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${points.map((p, i) => p.value === null ? "" : `<circle cx="${x(i)}" cy="${y(p.value)}" r="4" fill="#e3804c" stroke="#fff" stroke-width="2"/>`).join("")}
+    <g class="hov" style="display:none"><line y1="${m.t}" y2="${m.t + ih}" stroke="#c9b3a3"/><circle r="5" fill="#ae4d22" stroke="#fff" stroke-width="2"/></g></svg><div class="tip" style="display:none"></div>`;
+  const svg = fig.querySelector("svg"), g = svg.querySelector(".hov"), tip = fig.querySelector(".tip");
+  svg.addEventListener("pointermove", (e) => {
+    const r = svg.getBoundingClientRect(), i = points.length < 2 ? 0 : Math.max(0, Math.min(points.length - 1, Math.round(((e.clientX - r.left - m.l) / iw) * (points.length - 1))));
+    const p = points[i]; g.style.display = ""; const ln = g.querySelector("line"); ln.setAttribute("x1", x(i)); ln.setAttribute("x2", x(i));
+    const cc = g.querySelector("circle"); cc.style.display = p.value === null ? "none" : ""; if (p.value !== null) { cc.setAttribute("cx", x(i)); cc.setAttribute("cy", y(p.value)); }
+    tip.style.display = ""; tip.innerHTML = `<div class="muted">${esc(p.name)}</div><b class="tab ltr">${p.value === null ? "—" : esc(fmt(p.value))}</b>`;
+    tip.style.left = x(i) + "px"; tip.style.transform = `translateX(${i > points.length / 2 ? "-105%" : "8px"})`;
+  });
+  svg.addEventListener("pointerleave", () => { g.style.display = "none"; tip.style.display = "none"; });
+}
+
+/* ════════════════ actions ════════════════ */
+const nameOk = (n) => /^[\p{L}\p{M}\p{N} _.\-]{2,24}$/u.test(n);
+const nameTaken = (n, except) => ST.users.some((u) => u.id !== except && u.name.toLowerCase() === n.toLowerCase());
+const fails = new Map();   // login rate limit: 5 failures / 15 min per name
+const val = (P, id) => (document.getElementById(I(P, id))?.value ?? "").trim();
+function readTask(P, prefix) {
+  const title = val(P, prefix + "-title"), points = Math.round(Number(val(P, prefix + "-pts")));
+  if (!title) return "عنوان المهمة مطلوب.";
+  if (!(points >= 1 && points <= 1000)) return "عدد الخطوات رقم صحيح من 1 إلى 1000.";
+  return { title: title.slice(0, 120), description: val(P, prefix + "-desc").slice(0, 1000), points, type: val(P, prefix + "-type") === "BONUS" ? "BONUS" : "REGULAR" };
+}
+const commit = () => { save(); schedule(); };
+const touch = (u) => { u.lastActive = now().toISOString(); };
+const isAdmin = (P) => user(P.userId)?.role === "ADMIN";
+
+async function onSubmit(P, form) {
+  if (LIVE) return liveSubmit(P, form);
+  const kind = form.dataset.form, M = P.msg;
+  if (kind === "auth") {
+    const name = val(P, "name"), pw = document.getElementById(I(P, "pw")).value;
+    M.auth = null;
+    if (P.ui.auth === "signup") {
+      if (!nameOk(name)) M.auth = "يتكوّن الاسم من 2 إلى 24 حرفًا أو رقمًا أو مسافة.";
+      else if (nameTaken(name)) M.auth = "هذا الاسم مستخدم.";
+      else if (pw.length < 6) M.auth = "كلمة المرور ستة أحرف على الأقل.";
+      if (M.auth) return schedule();
+      const u = await makeUser(name, pw, "PLAYER"); touch(u); ST.users.push(u);
+      P.userId = u.id; P.tab = "choose"; P.ui.pick = null; return commit();
+    }
+    const k = name.toLowerCase(), f = fails.get(k);
+    if (f && f.n >= 5 && Date.now() < f.until) { M.auth = `محاولات كثيرة. يُرجى المحاولة بعد ${nw(Math.ceil((f.until - Date.now()) / 60000), W.min)}.`; return schedule(); }
+    const u = ST.users.find((x) => x.name.toLowerCase() === k);
+    if (!u || (await hashPw(pw, u.salt)) !== u.hash) {
+      const g = f && Date.now() < f.until ? f : { n: 0, until: Date.now() + 9e5 }; g.n++; fails.set(k, g);
+      M.auth = "الاسم أو كلمة المرور غير صحيحة."; return schedule();
+    }
+    fails.delete(k); touch(u); P.userId = u.id; P.tab = u.role === "ADMIN" ? "overview" : u.avatar ? "race" : "choose"; P.ui = { auth: "login" };
+    return commit();
+  }
+  if (!isAdmin(P)) return;
+  const c = clockFor();
+  if (kind === "add" || kind === "bulk") {
+    const t = readTask(P, kind === "add" ? "add-" + form.dataset.date : "bulk"), key = kind === "add" ? "day-" + form.dataset.date : "bulk";
+    if (typeof t === "string") { M[key] = t; M.bulkOk = false; return schedule(); }
+    let dates = [form.dataset.date];
+    if (kind === "bulk") {
+      const from = val(P, "bulk-from"), to = val(P, "bulk-to");
+      if (!isKey(from) || !isKey(to) || to < from) { M.bulk = "الفترة غير صحيحة."; M.bulkOk = false; return schedule(); }
+      if (from < c.start || to > c.end) { M.bulk = `يجب أن تكون التواريخ ضمن السباق (${c.start} – ${c.end}).`; M.bulkOk = false; return schedule(); }
+      dates = c.days.filter((d) => d >= from && d <= to);
+    }
+    const locked = dates.filter((d) => !editable(c, d));
+    if (locked.length) { M[key] = `الأيام الماضية مُغلقة: ${locked[0]}.`; M.bulkOk = false; return schedule(); }
+    for (const d of dates) ST.tasks.push({ ...t, id: rid(), date: d, createdAt: now().toISOString() });
+    M[key] = kind === "bulk" ? `أُضيفت المهمة إلى ${nw(dates.length, W.day)}.` : null; M.bulkOk = true;
+    form.querySelectorAll("input[id$='-title'],input[id$='-desc']").forEach((i) => (i.value = ""));
+    return commit();
+  }
+  if (kind === "edit") {
+    const old = ST.tasks.find((t) => t.id === form.dataset.id); if (!old) return;
+    const t = readTask(P, "edit-" + old.id);
+    if (!editable(c, old.date)) { M["day-" + old.date] = "الأيام الماضية مُغلقة حفاظًا على السجل."; return schedule(); }
+    if (typeof t === "string") { M["day-" + old.date] = t; return schedule(); }
+    Object.assign(old, t); P.ui.editing = null; M["day-" + old.date] = null; return commit();
+  }
+  if (kind === "quote") {
+    const d = form.dataset.date, text = val(P, "q-" + d).slice(0, 400), author = val(P, "qa-" + d).slice(0, 80);
+    if (!editable(c, d)) { M["day-" + d] = "الأيام الماضية مُغلقة."; return schedule(); }
+    if (text) { ST.quotes[d] = { text, author }; } return commit();
+  }
+  if (kind === "settings") {
+    const start = val(P, "set-start"), tz = val(P, "set-tz"), track = Math.round(Number(val(P, "set-track"))), unique = document.getElementById(I(P, "set-unique")).checked, cur = ST.settings;
+    const used = players().filter((p) => p.avatar);
+    M.setOk = false;
+    if (!isKey(start)) M.set = "تاريخ البدء مطلوب.";
+    else if (!isTz(tz)) M.set = "منطقة زمنية غير معروفة — مثال صحيح: Asia/Dubai.";
+    else if (!(track >= 10 && track <= 100000)) M.set = "طول المضمار بين 10 و100000.";
+    else if ((start !== cur.raceStartDate || tz !== cur.timezone) && ST.comps.length) M.set = "لا يمكن تغيير تاريخ البدء أو المنطقة الزمنية بعد بدء الإنجازات. يلزم إعادة الضبط أولًا.";
+    else if (unique && !cur.unique && new Set(used.map((p) => p.avatar)).size < used.length) M.set = "بعض المشاركين يتشاركون الشخصية نفسها — يلزم إضافة شخصيات أكثر أولًا.";
+    else { Object.assign(cur, { raceStartDate: start, timezone: tz, trackLength: track, unique }); M.set = "تم الحفظ."; M.setOk = true; }
+    return commit();
+  }
+  if (kind === "acct") {
+    const id = form.dataset.id, name = val(P, "acct-name-" + id), av = val(P, "acct-av-" + id), t = user(id);
+    if (!nameOk(name)) { M.acct = "يتكوّن الاسم من 2 إلى 24 حرفًا أو رقمًا أو مسافة."; M.acctOk = false; return schedule(); }
+    if (nameTaken(name, id)) { M.acct = "هذا الاسم مستخدم."; M.acctOk = false; return schedule(); }
+    t.name = name; t.avatar = av; M.acct = "تم الحفظ."; M.acctOk = true; return commit();
+  }
+  if (kind === "pw") {
+    const id = form.dataset.id, pw = val(P, "acct-pw-" + id), t = user(id);
+    if (pw.length < 6) { M.acct = "كلمة المرور ستة أحرف على الأقل."; M.acctOk = false; return schedule(); }
+    t.salt = rid(); t.hash = await hashPw(pw, t.salt); M.acct = "تم تعيين كلمة المرور الجديدة."; M.acctOk = true; return commit();
+  }
+  if (kind === "reset") {
+    if (val(P, "reset-confirm") !== "تأكيد") { M.reset = "للتأكيد، أدخل كلمة «تأكيد»."; return schedule(); }
+    const n = ST.comps.length, delTasks = document.getElementById(I(P, "reset-tasks")).checked, t = delTasks ? ST.tasks.length : 0;
+    ST.comps = []; if (delTasks) ST.tasks = [];
+    M.reset = `تمت إعادة الضبط: حُذف ${n} إنجاز${delTasks ? ` و${nw(t, W.task)}` : ""}.`; P.ui.resetOpen = false; return commit();
+  }
+}
+async function onAct(P, el) {
+  const a = el.dataset.act, id = el.dataset.id, M = P.msg, u = user(P.userId);
+  if (a === "download-csv") { downloadCsv(); return; }
+  if (LIVE && LIVE_ACTS[a]) return LIVE_ACTS[a](P, el, id);
+  if (a === "auth") { P.ui.auth = id; M.auth = null; return schedule(); }
+  if (a === "fill") { const [n, p] = id.split("|"); P.ui.auth = "login"; renderAll(); document.getElementById(I(P, "name")).value = n; document.getElementById(I(P, "pw")).value = p; return; }
+  if (a === "logout") { P.userId = null; P.ui = { auth: "login" }; P.msg = {}; P.tab = P.key === "player" ? "race" : "overview"; return schedule(); }
+  if (a === "tab") { P.tab = id; P.ui.player = null; P.ui.confirm = null; toTop(el); return schedule(); }
+  if (a === "pick") { P.ui.pick = id; return schedule(); }
+  if (a === "start") {
+    const pick = P.ui.pick ?? u.avatar;
+    if (ST.settings.unique && players().some((p) => p.id !== u.id && p.avatar === pick)) { M.profile = "هذه الشخصية محجوزة."; return schedule(); }
+    u.avatar = pick; P.tab = "race"; P.ui.pick = null; return commit();
+  }
+  if (a === "set-avatar") {
+    if (ST.settings.unique && players().some((p) => p.id !== u.id && p.avatar === id)) { M.profile = "هذه الشخصية محجوزة."; return schedule(); }
+    u.avatar = id; touch(u); M.profile = null; return commit();
+  }
+  if (a === "day") { if (!id && el.disabled) return; P.ui.day = id || null; M.race = null; return schedule(); }
+  if (a === "toggle") {
+    const t = ST.tasks.find((x) => x.id === id), c = clockFor();
+    if (!t || u?.role !== "PLAYER") return;
+    if (!openForTicks(c, t.date)) { M.race = "هذا اليوم مُغلق — لا تُعدَّل المهام إلا في يومها."; return schedule(); }
+    ST.comps = ST.comps.filter((x) => !(x.u === u.id && x.t === id));          // un-ticking removes the completion → its steps come off
+    if (el.checked) ST.comps.push({ u: u.id, t: id, at: now().toISOString() });
+    touch(u); M.race = null; return commit();
+  }
+  if (!isAdmin(P)) return;
+  if (a === "open-player") { P.tab = "overview"; P.ui.player = id; P.ui.confirm = null; toTop(el); return schedule(); }
+  if (a === "close-player") { P.ui.player = null; return schedule(); }
+  if (a === "edit") { P.ui.editing = id || null; return schedule(); }
+  if (a === "confirm") { P.ui.confirm = id || null; return schedule(); }
+  if (a === "delete-task") {
+    const t = ST.tasks.find((x) => x.id === id); P.ui.confirm = null;
+    if (t && !editable(clockFor(), t.date)) { M["day-" + t.date] = "الأيام الماضية مُغلقة حفاظًا على السجل."; return schedule(); }
+    ST.tasks = ST.tasks.filter((x) => x.id !== id); ST.comps = ST.comps.filter((x) => x.t !== id); return commit();
+  }
+  if (a === "unpin") { delete ST.quotes[id]; return commit(); }
+  if (a === "remove-player") { ST.users = ST.users.filter((x) => x.id !== id); ST.comps = ST.comps.filter((x) => x.u !== id); P.ui = {}; for (const Q of Object.values(PANES)) if (Q.userId === id) Q.userId = null; return commit(); }
+  if (a === "reset-open" || a === "reset-close") { P.ui.resetOpen = a === "reset-open"; M.reset = null; return schedule(); }
+  if (a === "copy-csv") {
+    try { await navigator.clipboard.writeText(exportCsv(DS)); M.csv = "تم نسخ ملف CSV — يمكن لصقه في جدول بيانات."; M.csvOk = true; }
+    catch (e) { M.csv = "تعذّر النسخ — المتصفح منع الوصول إلى الحافظة."; M.csvOk = false; }
+    return schedule();
+  }
+}
+document.addEventListener("click", (e) => {
+  const pv = e.target.closest("[data-pv]");
+  if (pv) { PV[pv.dataset.pv] = pv.dataset.v; try { sessionStorage.setItem("trp-pv", JSON.stringify({ show: PV.show, device: PV.device })); } catch (x) {} return renderStage(); }
+  const pa = e.target.closest("[data-pa]");
+  if (pa) {
+    const k = pa.dataset.pa;
+    if (k === "day+") ST.sim++; else if (k === "day-") ST.sim--; else if (k === "day0") ST.sim = 0;
+    else if (k === "reset") { PV.resetAsk = true; return renderBar(); }
+    else if (k === "reset-no") { PV.resetAsk = false; return renderBar(); }
+    else if (k === "reset-yes") { PV.resetAsk = false; for (const P of Object.values(PANES)) { P.userId = null; P.ui = { auth: "login" }; P.msg = {}; } seedDemo().then(renderStage); return; }
+    for (const P of Object.values(PANES)) P.ui.day = null;
+    save(); return renderAll();
+  }
+  const el = e.target.closest("[data-act]"); if (!el || !el.dataset.act || el.dataset.act === "toggle") return;
+  const pane = el.closest("[data-pane]"); if (!pane) return;
+  if (el.tagName === "BUTTON") e.preventDefault();
+  onAct(PANES[pane.dataset.pane], el);
+});
+document.addEventListener("change", (e) => { const el = e.target; if (el.dataset && el.dataset.act === "toggle") onAct(PANES[el.closest("[data-pane]").dataset.pane], el); });
+document.addEventListener("submit", (e) => { const f = e.target.closest("form[data-form]"); if (!f) return; e.preventDefault(); onSubmit(PANES[f.closest("[data-pane]").dataset.pane], f); });
+
+
+/* ════════════════ live layer (Supabase).  Every rule is checked again by the database. ════════════════ */
+const toTop = (el) => { const f = el.closest(".frame"); if (f) f.scrollTop = 0; else window.scrollTo(0, 0); };
+function downloadCsv() {
+  const blob = new Blob([exportCsv(DS)], { type: "text/csv;charset=utf-8" }), a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `task-race-${keyInTz(now(), DS.st.timezone)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+const ERR = {
+  day_locked: "هذا اليوم مُغلق — لا تُعدَّل المهام إلا في يومها.", username_taken: "هذا الاسم مستخدم.",
+  invalid_username: "يتكوّن الاسم من 2 إلى 24 حرفًا أو رقمًا أو مسافة، بلا رموز خاصة.", weak_password: "كلمة المرور ستة أحرف على الأقل.",
+  try_later: "ضغط كبير على التسجيل الآن. يُرجى المحاولة بعد دقيقة.", avatar_taken: "هذه الشخصية محجوزة.", invalid_avatar: "شخصية غير معروفة.",
+  settings_locked: "لا يمكن تغيير تاريخ البدء أو المنطقة الزمنية بعد بدء الإنجازات. يلزم إعادة الضبط أولًا.",
+  not_admin: "هذا الإجراء للمشرف فقط.", not_player: "هذا الإجراء للمشاركين فقط.", no_avatar: "يلزم اختيار شخصية أولًا.",
+  task_not_found: "لم تعد هذه المهمة موجودة.", cannot_delete_admin: "لا يمكن حذف حساب المشرف.",
+};
+function errMsg(e) {
+  const m = String((e && (e.message || e.msg)) || "");
+  for (const k of Object.keys(ERR)) if (m.includes(k)) return ERR[k];
+  if (/time zone/i.test(m)) return "منطقة زمنية غير معروفة — مثال صحيح: Asia/Dubai.";
+  if (e && e.code === "42501") return "لا صلاحية لهذا الإجراء (قد يكون اليوم مُغلقًا).";
+  if (/invalid login credentials/i.test(m)) return "الاسم أو كلمة المرور غير صحيحة.";
+  if ((e && e.status === 429) || /rate limit|too many/i.test(m)) return "محاولات كثيرة. يُرجى المحاولة بعد قليل.";
+  if (/fetch|network|load failed/i.test(m)) return "تعذّر الاتصال. تحقّق من الإنترنت وحاول مجددًا.";
+  return "حدث خطأ غير متوقع. حاول مجددًا.";
+}
+const ROLE = { player: "PLAYER", admin: "ADMIN" };
+const emptyStore = () => ({ v: 1, sim: 0, settings: { raceStartDate: keyInTz(now(), "Asia/Dubai"), timezone: "Asia/Dubai", trackLength: 1000, unique: false }, users: [], tasks: [], quotes: {}, comps: [] });
+const iso = (s) => new Date(s * 1000).toISOString();
+function setStandings(rows) { LV.standings = rows.map(([id, name, avatar, steps, fin]) => ({ id, name, avatar, steps, fin })); }
+function applyState(d) {
+  SKEW = d.now - Date.now(); LV.today = d.today;
+  const me = { id: d.me.id, name: d.me.name, avatar: d.me.avatar, role: ROLE[d.me.role], joinedAt: d.me.joinedAt, lastActive: d.me.lastActive };
+  const tasks = d.tasks.map(([id, date, title, description, points, type, createdAt]) => ({ id: String(id), date, title, description, points, type, createdAt }));
+  const quotes = {}; for (const [k, [text, author]] of Object.entries(d.quotes || {})) quotes[k] = { text, author };
+  const s = d.settings, settings = { raceStartDate: s.raceStartDate, timezone: s.timezone, trackLength: s.trackLength, unique: s.unique };
+  if (d.me.role === "admin") {
+    const users = d.users.map(([id, name, avatar, role, joinedAt, lastActive]) => ({ id, name, avatar, role: ROLE[role], joinedAt, lastActive }));
+    ST = { v: 1, sim: 0, settings, users, tasks, quotes, comps: d.comps.map(([i, t, at]) => ({ u: users[i].id, t: String(t), at: iso(at) })) };
+  } else {
+    ST = { v: 1, sim: 0, settings, users: [me], tasks, quotes, comps: d.comps.map(([t, at]) => ({ u: me.id, t: String(t), at: iso(at) })) };
+    setStandings(d.standings || []);
+  }
+  LV.me = { ...d.me }; PANES.app.userId = me.id;
+}
+async function liveLoad() {
+  const { data, error } = await sb.rpc("app_state");
+  if (error) throw error;
+  applyState(data);
+}
+async function liveSignedOut() {
+  LV.me = null; LV.standings = []; ST = emptyStore();
+  const P = PANES.app; P.userId = null; P.ui = { auth: "login" }; P.tab = "race";
+  for (const k of Object.keys(TRACKS)) delete TRACKS[k];
+}
+async function livePoll(full) {
+  if (!LV.me || LV.busy.size) return;
+  if (!full && document.visibilityState !== "visible") return;
+  if (!full && Date.now() - LV.input > 6e5) { LV.idle = true; return; }   // idle 10 min: pause until the next touch/key
+  LV.polls++;
+  try {
+    if (full || LV.me.role === "admin" ? (full || LV.polls % 2 === 0) : LV.polls % 10 === 0) await liveLoad();     // admin: every minute; players: full refresh every 5 min
+    else if (LV.me.role !== "admin") {
+      const { data, error } = await sb.rpc("race_standings"); if (error) throw error;
+      SKEW = data.now - Date.now();
+      if (data.today !== LV.today) await liveLoad(); else setStandings(data.standings);
+    } else return;
+    schedule();
+  } catch (e) {
+    if (/JWT|not authenticated|no_profile/i.test(String(e.message || ""))) { await sb.auth.signOut(); await liveSignedOut(); schedule(); }
+  }
+}
+async function liveSubmit(P, form) {
+  const kind = form.dataset.form, M = P.msg;
+  if (P.pending) return;
+  P.pending = true;
+  try {
+    if (kind === "auth") {
+      const name = val(P, "name"), pw = document.getElementById(I(P, "pw")).value;
+      M.auth = null;
+      if (P.ui.auth === "signup") {
+        if (!nameOk(name)) throw { message: "invalid_username" };
+        if (pw.length < 6) throw { message: "weak_password" };
+        const r = await sb.rpc("register", { p_name: name, p_password: pw }); if (r.error) throw r.error;
+      }
+      const em = await sb.rpc("login_email", { p_name: name }); if (em.error) throw em.error;
+      const { error } = await sb.auth.signInWithPassword({ email: em.data, password: pw }); if (error) throw error;
+      LV.loading = true; schedule(); await liveLoad(); LV.loading = false;
+      P.tab = LV.me.role === "admin" ? "overview" : LV.me.avatar ? "race" : "choose"; P.ui = { auth: "login" };
+      return;
+    }
+    if (LV.me?.role !== "admin") return;
+    const c = clockFor(), done = async (msgKey, ok) => { await liveLoad(); if (msgKey) { M[msgKey] = ok; } };
+    if (kind === "add" || kind === "bulk") {
+      const t = readTask(P, kind === "add" ? "add-" + form.dataset.date : "bulk"), key = kind === "add" ? "day-" + form.dataset.date : "bulk";
+      M[key] = null;
+      if (typeof t === "string") { M[key] = t; M.bulkOk = false; return; }
+      let dates = [form.dataset.date];
+      if (kind === "bulk") {
+        const from = val(P, "bulk-from"), to = val(P, "bulk-to");
+        if (!isKey(from) || !isKey(to) || to < from) { M.bulk = "الفترة غير صحيحة."; M.bulkOk = false; return; }
+        if (from < c.start || to > c.end) { M.bulk = `يجب أن تكون التواريخ ضمن السباق (${c.start} – ${c.end}).`; M.bulkOk = false; return; }
+        dates = c.days.filter((d) => d >= from && d <= to);
+      }
+      const rows = dates.map((d) => ({ task_date: d, title: t.title, description: t.description, points: t.points, type: t.type }));
+      const { error } = await sb.from("tasks").insert(rows); if (error) { M[key] = errMsg(error); M.bulkOk = false; return; }
+      if (kind === "bulk") { M.bulk = `أُضيفت المهمة إلى ${nw(dates.length, W.day)}.`; M.bulkOk = true; }
+      form.querySelectorAll("input[id$='-title'],input[id$='-desc']").forEach((i) => (i.value = ""));
+      return done();
+    }
+    if (kind === "edit") {
+      const old = ST.tasks.find((x) => x.id === form.dataset.id); if (!old) return;
+      const t = readTask(P, "edit-" + old.id);
+      if (typeof t === "string") { M["day-" + old.date] = t; return; }
+      const { error } = await sb.from("tasks").update({ title: t.title, description: t.description, points: t.points, type: t.type }).eq("id", old.id);
+      if (error) { M["day-" + old.date] = errMsg(error); return; }
+      P.ui.editing = null; M["day-" + old.date] = null; return done();
+    }
+    if (kind === "quote") {
+      const d = form.dataset.date, text = val(P, "q-" + d).slice(0, 400), author = val(P, "qa-" + d).slice(0, 80);
+      if (!text) return;
+      const { error } = await sb.from("quotes").upsert({ quote_date: d, text, author }); if (error) { M["day-" + d] = errMsg(error); return; }
+      M["day-" + d] = null; return done();
+    }
+    if (kind === "settings") {
+      const start = val(P, "set-start"), tz = val(P, "set-tz"), track = Math.round(Number(val(P, "set-track"))), unique = document.getElementById(I(P, "set-unique")).checked;
+      const used = players().filter((p) => p.avatar);
+      M.setOk = false;
+      if (!isKey(start)) { M.set = "تاريخ البدء مطلوب."; return; }
+      if (!isTz(tz)) { M.set = "منطقة زمنية غير معروفة — مثال صحيح: Asia/Dubai."; return; }
+      if (!(track >= 10 && track <= 100000)) { M.set = "طول المضمار بين 10 و100000."; return; }
+      if (unique && !ST.settings.unique && new Set(used.map((p) => p.avatar)).size < used.length) { M.set = "بعض المشاركين يتشاركون الشخصية نفسها — يلزم إضافة شخصيات أكثر أولًا."; return; }
+      const { error } = await sb.from("settings").update({ race_start_date: start, timezone: tz, track_length: track, unique_avatars: unique }).eq("id", 1);
+      if (error) { M.set = errMsg(error); return; }
+      M.set = "تم الحفظ."; M.setOk = true; return done();
+    }
+    if (kind === "reset") {
+      if (val(P, "reset-confirm") !== "تأكيد") { M.reset = "للتأكيد، أدخل كلمة «تأكيد»."; return; }
+      const { data, error } = await sb.rpc("admin_reset", { p_delete_tasks: document.getElementById(I(P, "reset-tasks")).checked });
+      if (error) { M.reset = errMsg(error); return; }
+      M.reset = `تمت إعادة الضبط: حُذف ${data.completions} إنجاز${data.tasks ? ` و${nw(data.tasks, W.task)}` : ""}.`; P.ui.resetOpen = false; return done();
+    }
+    if (kind === "acct") {
+      const id = form.dataset.id, name = val(P, "acct-name-" + id), av = val(P, "acct-av-" + id);
+      const { error } = await sb.rpc("admin_update_user", { p_id: id, p_name: name, p_avatar: av });
+      M.acct = error ? errMsg(error) : "تم الحفظ. يدخل المشارك من الآن بالاسم الجديد."; M.acctOk = !error; if (!error) return done();
+      return;
+    }
+    if (kind === "pw") {
+      const id = form.dataset.id, pw = val(P, "acct-pw-" + id);
+      const { error } = await sb.rpc("admin_set_password", { p_id: id, p_password: pw });
+      M.acct = error ? errMsg(error) : "تم تعيين كلمة المرور الجديدة."; M.acctOk = !error;
+      if (!error) { const f = document.getElementById(I(P, "acct-pw-" + id)); if (f) f.value = ""; }
+      return;
+    }
+  } catch (e) {
+    LV.loading = false;
+    if (kind === "auth") M.auth = errMsg(e); else M.set = errMsg(e);
+  } finally { P.pending = false; schedule(); }
+}
+const LIVE_ACTS = {
+  async logout(P) { await sb.auth.signOut(); await liveSignedOut(); schedule(); },
+  async start(P) {
+    const pick = P.ui.pick ?? LV.me?.avatar; if (!pick) return;
+    const { error } = await sb.rpc("set_avatar", { p_avatar: pick });
+    if (error) { P.msg.profile = errMsg(error); return schedule(); }
+    P.tab = "race"; P.ui.pick = null; await liveLoad(); schedule();
+  },
+  async "set-avatar"(P, el, id) {
+    const { error } = await sb.rpc("set_avatar", { p_avatar: id });
+    P.msg.profile = error ? errMsg(error) : null; if (!error) await liveLoad(); schedule();
+  },
+  async toggle(P, el, id) {
+    const t = ST.tasks.find((x) => x.id === id), me = LV.me;
+    if (!t || !me || me.role === "admin") return;
+    if (LV.busy.has(id)) { el.checked = !el.checked; return; }          // ignore double clicks while saving
+    if (!openForTicks(clockFor(), t.date)) { el.checked = !el.checked; P.msg.race = ERR.day_locked; return schedule(); }
+    const want = el.checked, before = ST.comps.slice();
+    ST.comps = ST.comps.filter((x) => x.t !== id);
+    if (want) ST.comps.push({ u: me.id, t: id, at: now().toISOString() });           // optimistic tick
+    LV.busy.add(id); P.msg.race = null; schedule();
+    const { data, error } = await sb.rpc("toggle_task", { p_task: Number(id), p_done: want });
+    LV.busy.delete(id);
+    if (error) { ST.comps = before; P.msg.race = errMsg(error); if (/day_locked/.test(error.message)) livePoll(true); return schedule(); }
+    SKEW = data.now - Date.now(); setStandings(data.standings); schedule();
+  },
+  async "delete-task"(P, el, id) {
+    const t = ST.tasks.find((x) => x.id === id); P.ui.confirm = null;
+    const { error } = await sb.from("tasks").delete().eq("id", id);
+    if (error && t) P.msg["day-" + t.date] = errMsg(error); else await liveLoad(); schedule();
+  },
+  async unpin(P, el, id) { const { error } = await sb.from("quotes").delete().eq("quote_date", id); if (error) P.msg["day-" + id] = errMsg(error); else await liveLoad(); schedule(); },
+  async "remove-player"(P, el, id) {
+    const { error } = await sb.rpc("admin_delete_user", { p_id: id });
+    if (error) { P.msg.acct = errMsg(error); P.msg.acctOk = false; return schedule(); }
+    P.ui.player = null; P.ui.confirm = null; await liveLoad(); schedule();
+  },
+};
+async function bootLive() {
+  document.body.classList.add("live");
+  $("#pbar").remove();
+  const stage = $("#stage"); stage.className = "stage live"; stage.innerHTML = `<div class="screen" data-pane="app"></div>`;
+  ST = emptyStore();
+  const { data } = await sb.auth.getSession();
+  if (data.session) {
+    LV.loading = true; renderAll();
+    try { await liveLoad(); PANES.app.tab = LV.me.role === "admin" ? "overview" : LV.me.avatar ? "race" : "choose"; }
+    catch (e) { await sb.auth.signOut(); await liveSignedOut(); }
+    LV.loading = false;
+  }
+  renderAll();
+  setInterval(() => livePoll(false), 30000);
+  LV.input = Date.now();
+  for (const ev of ["pointerdown", "keydown", "wheel", "touchstart"])
+    addEventListener(ev, () => { LV.input = Date.now(); if (LV.idle) { LV.idle = false; livePoll(false); } }, { passive: true });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") livePoll(LV.me?.role !== "admin" ? false : true); });
+}
+
+/* ════════════════ boot ════════════════ */
+PANES.app = { key: "app", userId: null, tab: "race", ui: { auth: "login" }, msg: {} };
+CHARTS.app = {}; chartObs.app = [];
+(async () => {
+  if (LIVE) return bootLive();
+  if (!LOCAL_DEV) {   // public site without its database connection: never fall back to the demo
+    document.body.classList.add("live");
+    document.getElementById("stage").innerHTML = `<div class="loading">تعذّر الاتصال بالسباق. أعد تحميل الصفحة بعد قليل.</div>`;
+    return;
+  }
+  ST = loadStore();
+  if (!ST) await seedDemo();
+  renderStage();
+})();
+}
+</script>
+</body>
+</html>
