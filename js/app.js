@@ -28,7 +28,7 @@ const TXT = {
   pairLocked: 'بدأ السباق، فأصبحت الثنائيات مقفلة. ستتسابقين فرديًا.',
   hello: 'أهلًا {name}', day: 'اليوم {d} من {n}', week: 'الأسبوع {w}',
   points: 'نقطة', streak: 'أيام متتالية', rank: 'الترتيب',
-  pending: 'من الأمس', closesTonight: 'يُغلق الليلة بعد', todayHabits: 'مهام اليوم', weekly: 'مشكاة', bonus: 'معين الاي', optional: 'اختياري',
+  pending: 'من الأمس', closesTonight: 'يُغلق الليلة بعد', todayHabits: 'مهام اليوم', weekly: 'مشكاة', bonus: 'مَعين الآي', optional: 'اختياري',
   dayTasks: 'مهامّي', progress: '{n} من {m} نقطة حتى الآن', dayCloses: 'يُغلق اليوم بعد', dayN: 'يوم {n}',
   closesIn: 'يُغلق بعد', closed: 'مغلقة', completed: 'منجزة', missed: 'فاتت', unsaved: 'غير محفوظ', saving: 'جارٍ الحفظ…',
   noTasks: 'لا توجد مهام لهذا اليوم.', dayOf: 'مهام اليوم', readOnly: 'سجلّ للعرض فقط · {date}',
