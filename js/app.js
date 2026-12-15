@@ -27,8 +27,8 @@ const TXT = {
   avatarTitle: 'اختاري شخصيتك', nameTitle: 'اختاري اسمًا لشخصيتك', nameHint: 'يظهر هذا الاسم في السباق للجميع.', start: 'ابدئي',
   pairLocked: 'بدأ السباق، فأصبحت الثنائيات مقفلة. ستتسابقين فرديًا.',
   hello: 'أهلًا {name}', day: 'اليوم {d} من {n}', week: 'الأسبوع {w}',
-  points: 'نقطة', streak: 'أيام متتالية', rank: 'الترتيب',
-  pending: 'من الأمس', closesTonight: 'يُغلق الليلة بعد', todayHabits: 'مهام اليوم', weekly: 'مشكاة', bonus: 'مَعين الآي', optional: 'اختياري',
+  points: 'نقطة', streak: 'سلسلة الاستمرار', rank: 'الترتيب', streakCheer: 'فتح الله عليك!',
+  pending: 'من الأمس', closesTonight: 'يُغلق الليلة بعد', todayHabits: 'ميثاق اللقاء', weekly: 'مشكاة', bonus: 'مَعين الآي', optional: 'اختياري',
   dayTasks: 'مهامّي', progress: '{n} من {m} نقطة حتى الآن', dayCloses: 'يُغلق اليوم بعد', dayN: 'يوم {n}',
   closesIn: 'يُغلق بعد', closed: 'مغلقة', completed: 'منجزة', missed: 'فاتت', unsaved: 'غير محفوظ', saving: 'جارٍ الحفظ…',
   noTasks: 'لا توجد مهام لهذا اليوم.', dayOf: 'مهام اليوم', readOnly: 'سجلّ للعرض فقط · {date}',
@@ -102,11 +102,24 @@ const fmtWd = d => new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'short'
 const fmtWhen = ms => new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZone: tz() }).format(new Date(ms));
 function fmtLeft(ms) {
   ms = Math.max(0, ms); const s = Math.floor(ms / 1000), d = Math.floor(s / 86400);
-  if (d >= 2) return num(d) + ' أيام';
+  if (d >= 2) return daysAr(d);
   const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
   return [h, m, ss].map(x => String(x).padStart(2, '0')).join(':');
 }
 const today = () => S?.today || gameDate(now());
+// proper Arabic counting: يوم واحد / يومين / 3 أيام … 10 أيام / 11 يومًا
+function daysAr(n) {
+  if (n === 1) return 'يوم واحد';
+  if (n === 2) return 'يومين';
+  if (n >= 3 && n <= 10) return num(n) + ' أيام';
+  return num(n) + ' يومًا';
+}
+function streakPhrase(n) {
+  if (n === 1) return 'يوم واحد';
+  if (n === 2) return 'يومين متتاليين';
+  if (n >= 3 && n <= 10) return num(n) + ' أيام متتالية';
+  return num(n) + ' يومًا متتاليًا';
+}
 
 // ── server calls ──
 const isNet = e => !e?.code && /fetch|network|load failed|timeout/i.test(e?.message || '') || !navigator.onLine;
@@ -319,16 +332,17 @@ function render() {
   const nav = [['home', 'navHome', 'home'], ['race', 'navRace', 'race']];
   app.innerHTML = `<nav class="nav" aria-label="التنقل">${nav.map(([k, l, ic]) =>
       `<button data-act="tab" data-v="${k}" ${TAB === k ? 'aria-current="page"' : ''}>${svg(ic)}<span>${esc(t(l))}</span></button>`).join('')}</nav>
-    <div class="app">${topBar()}${banners()}<div id="view">${TAB === 'home' ? viewHome() : TAB === 'race' ? viewRace() : viewProfile()}</div></div>`;
+    <div class="app">${topBar()}${banners()}<div id="view">${TAB === 'home' ? viewHome() : TAB === 'race' ? viewRace() : viewProfile()}</div>${footer()}</div>`;
   bindPairForm();
   if (TAB === 'race') bindRace();
   scrollTo(0, keepScroll);
   const sel = app.querySelector('.day[aria-pressed="true"]'), strip = app.querySelector('.days');
   if (sel && strip) strip.scrollLeft = sel.offsetLeft - strip.clientWidth / 2 + sel.offsetWidth / 2;
 }
+const footer = () => `<footer class="logos"><img src="img/logo-crescent.webp" alt="أُهبة"><img src="img/logo-ishraq.webp" alt="إشراق 4"></footer>`;
 function topBar() {
   const n = qCount(), th = document.documentElement.dataset.theme === 'night';
-  return `<header class="top"><img class="logo" src="img/logo-crescent.webp" alt="">
+  return `<header class="top">
     <div class="grow"><h1>${esc(t('appName'))}</h1>
       <div class="sub"><span class="status-dot ${netState === 'off' ? 'off' : n ? 'sync' : ''}"></span>
       ${netState === 'off' ? esc(t('offline')) : n ? `<span class="unsaved-badge">${esc(t('unsavedN', { n: num(n) }))}</span>` : esc(dayLine())}</div></div>
@@ -339,7 +353,8 @@ function topBar() {
 }
 function dayLine() {
   const g = CFG.game, d = dayDiff(today(), g.start), n = dayDiff(g.last, g.start) + 1;
-  const wd = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(today() + 'T12:00:00Z'));
+  const dt = new Date(today() + 'T12:00:00Z'), f = o => new Intl.DateTimeFormat('ar-EG-u-nu-latn', { ...o, timeZone: 'UTC' }).format(dt);
+  const wd = `${f({ weekday: 'long' })} ${dt.getUTCDate()} ${f({ month: 'long' })}`;   // no comma: keeps the order right with English digits
   if (d < 0) return wd;
   return t('day', { d: num(Math.min(d + 1, n)), n: num(n) }) + ' · ' + wd;
 }
@@ -355,10 +370,10 @@ function banners() {
 // ── home (tasks) ──
 function viewHome() {
   const me = myRank();
-  let h = `<section class="card hero"><img class="deco" src="img/logo-crescent.webp" alt=""><div class="label-top">${esc(t('quoteLabel'))}</div>
+  let h = `<section class="card hero"><div class="label-top">${esc(t('quoteLabel'))}</div>
     <div class="quote">${esc(quoteText())}</div><div class="src">${esc(t('quoteSrc'))}</div></section>
     <div class="stats"><div class="stat"><b data-bump="pts">${num(S.points)}</b><span>${esc(t('points'))}</span></div>
-      <div class="stat"><b data-bump="streak"><img class="px" src="img/orange.webp" alt="">${num(S.streak.cur)}</b><span>${esc(t('streak'))}</span></div>
+      <div class="stat"><b data-bump="streak"><img class="px" src="img/orange.webp" alt=""><span class="big-phrase">${S.streak.cur ? esc(daysAr(S.streak.cur)) : '0'}</span></b><span>${esc(t('streak'))}</span></div>
       <div class="stat"><b>${me ? num(me) : '—'}</b><span>${esc(t('rank'))}</span></div></div>`;
   if (S.state === 'pre') {
     h += `<section class="card center" style="margin-top:var(--gap)"><h2>${esc(t('preTitle'))}</h2><div class="pre-count" data-cd-big="${dayStartMs(CFG.game.start)}">${bigCountdown(dayStartMs(CFG.game.start) - now())}</div>
@@ -573,8 +588,7 @@ function viewProfile() {
     ${pre && !S.pair && !S.outgoing ? `<button class="btn secondary sm" style="margin-top:10px" data-act="switchMode" data-v="${S.me.mode === 'pair' ? 'individual' : 'pair'}">${esc(S.me.mode === 'pair' ? t('switchToInd') : t('switchToPair'))}</button>` : ''}
     <div class="section-title"><h2>${esc(t('theme'))}</h2></div>
     <div class="seg"><button data-act="setTheme" data-v="day" aria-pressed="${th === 'day'}">${esc(t('dayMode'))}</button><button data-act="setTheme" data-v="night" aria-pressed="${th === 'night'}">${esc(t('night'))}</button></div>
-    <button class="btn secondary block" style="margin-top:20px" data-act="logout">${esc(t('logout'))}</button>
-    <div class="logos"><img src="img/logo-crescent.webp" alt="أُهبة"><img src="img/logo-ishraq.webp" alt="إشراق 4"></div>`;
+    <button class="btn secondary block" style="margin-top:20px" data-act="logout">${esc(t('logout'))}</button>`;
 }
 function editProfile() {
   ONB.editAv = S.me.avatar;
@@ -618,8 +632,8 @@ function nextCeleb() {
 function streakMessage(streak) {
   const ms = CFG.messages || [];
   const m = ms.find(x => x[0] === streak) || ms.find(x => x[0] == null);
-  const txt = m ? m[1] : 'ما شاء الله! {streak} أيام من الاستمرار';
-  return txt.replace(/\{(\w+)\}/g, (all, k) => ({ streak: num(streak), player_name: S.me.name, points: num(S.points), longest: num(S.streak.longest) }[k] ?? all));
+  const txt = m ? m[1] : t('streakCheer');
+  return txt.replace(/\{(\w+)\}/g, (all, k) => ({ streak: num(streak), days: daysAr(streak), streak_days: streakPhrase(streak), player_name: S.me.name, points: num(S.points), longest: num(S.streak.longest) }[k] ?? all));
 }
 function bump(key) { if (reduced()) return; const el = app.querySelector(`[data-bump="${key}"]`); if (el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } }
 
@@ -657,7 +671,7 @@ async function flushOne(id) {
     else needState = true;
   }
   for (const rid of data.revoked || []) { const a = (S.achievements || []).find(k => k.id === rid); if (a) a.unlockedAt = null; }   // silent
-  if (data.changed && data.streak > data.streakBefore) celebrate({ img: 'img/orange.webp', big: num(data.streak), msg: streakMessage(data.streak) });
+  if (data.changed && data.streak > data.streakBefore) celebrate({ img: 'img/orange.webp', big: streakPhrase(data.streak), msg: streakMessage(data.streak) });
   render();
   if (data.points !== before) bump('pts');
   if (data.streak !== data.streakBefore) bump('streak');
