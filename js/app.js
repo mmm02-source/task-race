@@ -357,7 +357,7 @@ function viewHome() {
   if (S.state === 'pre') {
     h += `<section class="card center" style="margin-top:var(--gap)"><h2>${esc(t('preTitle'))}</h2><div class="pre-count" data-cd-big="${dayStartMs(CFG.game.start)}">${bigCountdown(dayStartMs(CFG.game.start) - now())}</div>
       <p class="small muted" style="margin:12px 0 0">${esc(t('preNote'))}</p></section>`;
-    if (S.me.mode === 'pair') h += `<div class="section-title"><h2>${esc(t('pairTitle'))}</h2></div>${pairPanel()}`;
+    if (S.me.mode === 'pair' && S.pair?.status !== 'confirmed') h += `<div class="section-title"><h2>${esc(t('pairTitle'))}</h2></div>${pairPanel()}`;
   }
   h += partnerCard();
   if (S.state !== 'pre') h += calendar() + taskSections();
