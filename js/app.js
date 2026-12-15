@@ -8,11 +8,11 @@
 
 // ── texts (every visible sentence; the controller can override any key via site_config.content) ──
 const TXT = {
-  small: 'جدول', big: 'ديمة',
-  quote: 'فَاسْتَبِقُوا الْخَيْرَاتِ', quoteSrc: 'البقرة ١٤٨',
+  small: 'جدول', big: 'ديمة', appName: 'جدول ديمة', tagline: 'فاستبقوا الخيرات',
+  quoteLabel: 'رسالة اليوم', quote: 'فَاسْتَبِقُوا الْخَيْرَاتِ', quoteSrc: 'سورة البقرة · 148',
   login: 'دخول', signup: 'حساب جديد', username: 'اسم المستخدم', password: 'كلمة المرور', password2: 'أعيدي كتابة كلمة المرور',
   invite: 'رمز الدعوة', loginBtn: 'ادخلي', signupBtn: 'أنشئي حسابك', regClosed: 'التسجيل مغلق حاليًا.',
-  pwHint: '٦ أحرف على الأقل. احفظيها جيدًا؛ لا يوجد بريد لاسترجاعها، والإشراف يستطيع إعادة تعيينها.',
+  pwHint: '6 أحرف على الأقل. احفظيها جيدًا؛ لا يوجد بريد لاسترجاعها، والإشراف يستطيع إعادة تعيينها.',
   pwMismatch: 'كلمتا المرور غير متطابقتين',
   modeTitle: 'كيف ستتسابقين؟', modeInd: 'فردية', modeIndD: 'تتقدمين في السباق وحدك.',
   modePair: 'ثنائي', modePairD: 'تتسابقين مع شريكة في مسار واحد، وكل واحدة تتقدم بنقاطها.',
@@ -28,29 +28,30 @@ const TXT = {
   pairLocked: 'بدأ السباق، فأصبحت الثنائيات مقفلة. ستتسابقين فرديًا.',
   hello: 'أهلًا {name}', day: 'اليوم {d} من {n}', week: 'الأسبوع {w}',
   points: 'نقطة', streak: 'أيام متتالية', rank: 'الترتيب',
-  pending: 'من الأمس', closesTonight: 'يُغلق الليلة بعد', todayHabits: 'عادات اليوم', weekly: 'تحدي الأسبوع', bonus: 'مكافأة',
+  pending: 'من الأمس', closesTonight: 'يُغلق الليلة بعد', todayHabits: 'مهام اليوم', weekly: 'مشكاة', bonus: 'معين الاي', optional: 'اختياري',
+  dayTasks: 'مهامّي', progress: '{n} من {m} نقطة حتى الآن', dayCloses: 'يُغلق اليوم بعد', dayN: 'يوم {n}',
   closesIn: 'يُغلق بعد', closed: 'مغلقة', completed: 'منجزة', missed: 'فاتت', unsaved: 'غير محفوظ', saving: 'جارٍ الحفظ…',
-  noTasks: 'لا توجد مهام لهذا اليوم.', dayOf: 'مهام {date}', readOnly: 'سجلّ للعرض فقط',
+  noTasks: 'لا توجد مهام لهذا اليوم.', dayOf: 'مهام اليوم', readOnly: 'سجلّ للعرض فقط · {date}',
   preTitle: 'يبدأ السباق بعد', preNote: 'جهّزي شخصيتك وشريكتك؛ تظهر المهام عند البداية.',
   graceNote: 'انتهت أيام السباق. يمكنك إكمال المهام المفتوحة حتى {date}.',
   endNote: 'انتهى السباق! شكرًا لمشاركتك، وتقبّل الله منا ومنكِ.',
   pausedNote: 'السباق متوقف مؤقتًا. ستُمدَّد المواعيد عند الاستئناف.', maintNote: 'الموقع في صيانة قصيرة. يمكنك التصفح، والحفظ متوقف مؤقتًا.',
   partner: 'شريكتك', partnerToday: 'اليوم: {n} من {m}',
-  raceNear: 'من حولك في السباق', seeRace: 'السباق كاملًا',
+  raceNear: 'مضمار السباق', seeRace: 'السباق كاملًا', track: 'مضمار السباق', board: 'الترتيب',
   tabAll: 'الكل', tabInd: 'الفرديات', tabPairs: 'الثنائيات', search: 'ابحثي عن اسم', findMe: 'أين أنا؟',
-  start_: 'البداية', finish: 'النهاية', weekN: 'أسبوع {n}', avgPts: 'متوسط', noOne: 'لا يوجد أحد بعد.',
+  start_: 'البداية', finish: 'خط النهاية 🏁', weekN: 'أسبوع {n}', avgPts: 'متوسط', noOne: 'لا يوجد أحد بعد.',
   achTitle: 'الإنجازات', achLocked: 'مقفل', achSoon: 'تُضاف الإنجازات قريبًا.', unlockedOn: 'حصلتِ عليه في {date}',
   profile: 'ملفي', editProfile: 'تعديل الاسم والشخصية', save: 'حفظ', theme: 'المظهر', night: 'ليلي', dayMode: 'نهاري',
   logout: 'تسجيل الخروج', longest: 'أطول سلسلة', tasksDone: 'مهام منجزة', successDays: 'أيام مكتملة',
   modeLabel: 'طريقة المشاركة', switchToPair: 'التحويل إلى ثنائي', switchToInd: 'التحويل إلى فردية',
   offline: 'لا يوجد اتصال — ستُحفظ تغييراتك عند عودة الإنترنت', unsavedN: '{n} تغييرات بانتظار الحفظ',
   newAch: 'إنجاز جديد!', adminTitle: 'حساب الإشراف', adminNote: 'لوحة التحكم الجديدة قيد الإعداد وستكون هنا.',
-  navHome: 'الرئيسية', navRace: 'السباق', navAch: 'الإنجازات', navProfile: 'ملفي',
+  navHome: 'المهام', navRace: 'السباق', myAccount: 'حسابي',
   loadFail: 'تعذّر الاتصال بالخادم.', retry: 'إعادة المحاولة'
 };
 const ERR = {
-  invalid_credentials: 'اسم المستخدم أو كلمة المرور غير صحيحة', weak_password: 'كلمة المرور من ٦ إلى ٧٢ حرفًا',
-  username_taken: 'هذا الاسم مستخدم، اختاري اسمًا آخر', invalid_username: 'الاسم من ٢ إلى ٢٤ حرفًا، بلا رموز خاصة',
+  invalid_credentials: 'اسم المستخدم أو كلمة المرور غير صحيحة', weak_password: 'كلمة المرور من 6 إلى 72 حرفًا',
+  username_taken: 'هذا الاسم مستخدم، اختاري اسمًا آخر', invalid_username: 'الاسم من 2 إلى 24 حرفًا، بلا رموز خاصة',
   registration_closed: 'التسجيل مغلق حاليًا', invite_invalid: 'رمز الدعوة غير صالح', try_later: 'ضغط كبير الآن، حاولي بعد دقيقة',
   pairs_locked: 'أُغلق تكوين الثنائيات بعد بدء السباق', already_in_pair: 'أنتِ في ثنائي بالفعل', request_pending: 'لديك طلب انضمام قيد الانتظار',
   code_invalid: 'الرمز غير صحيح', code_used: 'هذا الرمز لم يعد صالحًا', code_cancelled: 'أُلغي هذا الرمز', code_busy: 'هناك طلب آخر على هذا الرمز، حاولي لاحقًا',
@@ -68,7 +69,7 @@ if (!CONF.url || !window.supabase) { app.innerHTML = '<div class="loading">' + T
 const sb = window.supabase.createClient(CONF.url, CONF.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'dima-auth' } });
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const NF = new Intl.NumberFormat('ar-EG');
+const NF = new Intl.NumberFormat('en-US');   // all numbers in English digits
 const num = n => NF.format(n);
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 let CFG = null, S = null, BOARD = null, TASKS = [], SKEW = 0;
@@ -92,18 +93,18 @@ const svg = (k, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="cur
 // ── time (server time; device clocks can't cheat) ──
 const now = () => Date.now() + SKEW;
 let DF = null;
-const tz = () => CFG?.game?.tz || 'Africa/Cairo';
+const tz = () => CFG?.game?.tz || 'Asia/Riyadh';
 const gameDate = ms => (DF ||= new Intl.DateTimeFormat('en-CA', { timeZone: tz(), year: 'numeric', month: '2-digit', day: '2-digit' })).format(new Date(ms));
 const addDays = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 const dayDiff = (a, b) => Math.round((Date.parse(a + 'T12:00:00Z') - Date.parse(b + 'T12:00:00Z')) / 864e5);
-const fmtDate = d => new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(d + 'T12:00:00Z'));
-const fmtWd = d => new Intl.DateTimeFormat('ar-EG', { weekday: 'short', timeZone: 'UTC' }).format(new Date(d + 'T12:00:00Z'));
-const fmtWhen = ms => new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZone: tz() }).format(new Date(ms));
+const fmtDate = d => new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(d + 'T12:00:00Z'));
+const fmtWd = d => new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'short', timeZone: 'UTC' }).format(new Date(d + 'T12:00:00Z'));
+const fmtWhen = ms => new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZone: tz() }).format(new Date(ms));
 function fmtLeft(ms) {
   ms = Math.max(0, ms); const s = Math.floor(ms / 1000), d = Math.floor(s / 86400);
   if (d >= 2) return num(d) + ' أيام';
   const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
-  return [h, m, ss].map(x => num(x).padStart(2, num(0))).join(':');
+  return [h, m, ss].map(x => String(x).padStart(2, '0')).join(':');
 }
 const today = () => S?.today || gameDate(now());
 
@@ -173,7 +174,7 @@ function renderFail(e) {
 function brand() {
   return `<h1 class="brand-title"><span class="small-word">${esc(t('small'))}</span>
     <img class="big-word night" src="img/dima-title-night.webp" alt="${esc(t('big'))}" width="706" height="325">
-    <img class="big-word day" src="img/dima-title-day.webp" alt="" width="706" height="325"></h1>`;
+    <img class="big-word day" src="img/dima-title-day.webp" alt="" width="706" height="325"><span class="tagline">${esc(t('tagline'))}</span></h1>`;
 }
 function renderAuth(msg = '') {
   const reg = CFG?.game?.registration || 'open';
@@ -195,7 +196,7 @@ function renderAuth(msg = '') {
       <button class="btn block" type="submit">${esc(isUp ? t('signupBtn') : t('loginBtn'))}</button>
       <div id="authMsg" role="alert">${msg ? `<div class="note err">${esc(msg)}</div>` : ''}</div>
     </form>`}
-    <div class="logos"><img src="img/logo-crescent.webp" alt="أُهبة"><img src="img/logo-ishraq.webp" alt="إشراق ٤"></div>
+    <div class="logos"><img src="img/logo-crescent.webp" alt="أُهبة"><img src="img/logo-ishraq.webp" alt="إشراق 4"></div>
   </div></div>`;
   document.getElementById('authForm')?.addEventListener('submit', onAuth);
 }
@@ -309,34 +310,38 @@ function bindPairForm() {
 }
 function rerender() { if (needsOnboarding()) renderOnboarding(); else render(); }
 
-// ── main shell ──
+// ── main shell: header (title right, account circle left), two tabs ──
 function render() {
   if (!S) return;
   if (S.me.role === 'admin') return renderAdmin();
   if (needsOnboarding()) return renderOnboarding();
   const keepScroll = scrollY;
-  const nav = [['home', 'navHome'], ['race', 'navRace'], ['ach', 'navAch'], ['user', 'navProfile']];
-  const tabIcon = { home: 'home', race: 'race', ach: 'ach', user: 'user' };
-  app.innerHTML = `<nav class="nav" aria-label="التنقل">${nav.map(([k, l]) =>
-      `<button data-act="tab" data-v="${k}" ${TAB === k ? 'aria-current="page"' : ''}>${svg(tabIcon[k])}<span>${esc(t(l))}</span></button>`).join('')}</nav>
-    <div class="app">${topBar()}${banners()}<div id="view">${TAB === 'home' ? viewHome() : TAB === 'race' ? viewRace() : TAB === 'ach' ? viewAch() : viewProfile()}</div></div>`;
+  const nav = [['home', 'navHome', 'home'], ['race', 'navRace', 'race']];
+  app.innerHTML = `<nav class="nav" aria-label="التنقل">${nav.map(([k, l, ic]) =>
+      `<button data-act="tab" data-v="${k}" ${TAB === k ? 'aria-current="page"' : ''}>${svg(ic)}<span>${esc(t(l))}</span></button>`).join('')}</nav>
+    <div class="app">${topBar()}${banners()}<div id="view">${TAB === 'home' ? viewHome() : TAB === 'race' ? viewRace() : viewProfile()}</div></div>`;
   bindPairForm();
   if (TAB === 'race') bindRace();
   scrollTo(0, keepScroll);
+  const sel = app.querySelector('.day[aria-pressed="true"]'), strip = app.querySelector('.days');
+  if (sel && strip) strip.scrollLeft = sel.offsetLeft - strip.clientWidth / 2 + sel.offsetWidth / 2;
 }
 function topBar() {
-  const n = qCount();
-  return `<header class="top"><div class="me-av"><img class="av" src="${esc(avUrl(S.me.avatar))}" alt=""></div>
-    <div class="grow"><h1 style="font-size:18px">${esc(t('hello', { name: S.me.name }))}</h1>
-      <div class="tiny muted row" style="gap:6px"><span class="status-dot ${netState === 'off' ? 'off' : n ? 'sync' : ''}"></span>
+  const n = qCount(), th = document.documentElement.dataset.theme === 'night';
+  return `<header class="top"><img class="logo" src="img/logo-crescent.webp" alt="">
+    <div class="grow"><h1>${esc(t('appName'))}</h1>
+      <div class="sub"><span class="status-dot ${netState === 'off' ? 'off' : n ? 'sync' : ''}"></span>
       ${netState === 'off' ? esc(t('offline')) : n ? `<span class="unsaved-badge">${esc(t('unsavedN', { n: num(n) }))}</span>` : esc(dayLine())}</div></div>
-    <button class="theme" data-act="theme" aria-label="${esc(t('theme'))}">${svg(document.documentElement.dataset.theme === 'day' ? 'moon' : 'sun')}</button></header>`;
+    <button class="icon-btn" data-act="theme" aria-label="${esc(t('theme'))}">${svg(th ? 'sun' : 'moon')}</button>
+    <button class="me-pill" data-act="tab" data-v="profile" aria-label="${esc(t('myAccount'))}">
+      <span class="pp">${esc(S.me.name)}<small>${num(S.points)} ${esc(t('points'))}</small></span>
+      <span class="circle"><img src="${esc(avUrl(S.me.avatar))}" alt=""></span></button></header>`;
 }
 function dayLine() {
-  const g = CFG.game, d = dayDiff(today(), g.start);
-  if (d < 0) return fmtDate(g.start);
-  const n = dayDiff(g.last, g.start) + 1;
-  return t('day', { d: num(Math.min(d + 1, n)), n: num(n) }) + ' · ' + t('week', { w: num(Math.floor(Math.min(d, n - 1) / 7) + 1) });
+  const g = CFG.game, d = dayDiff(today(), g.start), n = dayDiff(g.last, g.start) + 1;
+  const wd = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(today() + 'T12:00:00Z'));
+  if (d < 0) return wd;
+  return t('day', { d: num(Math.min(d + 1, n)), n: num(n) }) + ' · ' + wd;
 }
 function banners() {
   const out = [];
@@ -347,20 +352,21 @@ function banners() {
   return out.map(m => `<div class="banner">${esc(m)}</div>`).join('');
 }
 
-// ── home ──
+// ── home (tasks) ──
 function viewHome() {
   const me = myRank();
-  let h = `<section class="card hero"><div class="quote">«${esc(quoteText())}»</div><div class="tiny faint">${esc(t('quoteSrc'))}</div>
+  let h = `<section class="card hero"><img class="deco" src="img/logo-crescent.webp" alt=""><div class="label-top">${esc(t('quoteLabel'))}</div>
+    <div class="quote">${esc(quoteText())}</div><div class="src">${esc(t('quoteSrc'))}</div></section>
     <div class="stats"><div class="stat"><b data-bump="pts">${num(S.points)}</b><span>${esc(t('points'))}</span></div>
-      <div class="stat"><b data-bump="streak"><img class="px" src="img/orange.webp" alt=""> ${num(S.streak.cur)}</b><span>${esc(t('streak'))}</span></div>
-      <div class="stat"><b>${me ? num(me) : '—'}</b><span>${esc(t('rank'))}</span></div></div></section>`;
+      <div class="stat"><b data-bump="streak"><img class="px" src="img/orange.webp" alt="">${num(S.streak.cur)}</b><span>${esc(t('streak'))}</span></div>
+      <div class="stat"><b>${me ? num(me) : '—'}</b><span>${esc(t('rank'))}</span></div></div>`;
   if (S.state === 'pre') {
     h += `<section class="card center" style="margin-top:var(--gap)"><h2>${esc(t('preTitle'))}</h2><div class="pre-count" data-cd-big="${dayStartMs(CFG.game.start)}">${bigCountdown(dayStartMs(CFG.game.start) - now())}</div>
       <p class="small muted" style="margin:12px 0 0">${esc(t('preNote'))}</p></section>`;
     if (S.me.mode === 'pair' && S.pair?.status !== 'confirmed') h += `<div class="section-title"><h2>${esc(t('pairTitle'))}</h2></div>${pairPanel()}`;
   }
   h += partnerCard();
-  if (S.state !== 'pre') h += calendar() + taskSections();
+  if (S.state !== 'pre') h += `<section class="card" style="margin-top:var(--gap)">${dayStrip()}${taskSections()}</section>`;
   h += miniRace();
   return h;
 }
@@ -377,36 +383,29 @@ const dayStartMs = d => {   // midnight of game date d in the game timezone
 function bigCountdown(ms) {
   ms = Math.max(0, ms); const s = Math.floor(ms / 1000);
   const parts = [[Math.floor(s / 86400), 'يوم'], [Math.floor(s % 86400 / 3600), 'ساعة'], [Math.floor(s % 3600 / 60), 'دقيقة']];
-  return parts.map(([v, l]) => `<div><b>${num(v)}</b><span class="tiny muted">${l}</span></div>`).join('');
+  return parts.map(([v, l]) => `<div><b>${num(v)}</b><span class="tiny">${l}</span></div>`).join('');
 }
 function partnerCard() {
   const P = S.pair; if (P?.status !== 'confirmed') return '';
   const p = P.members.find(m => m.id !== S.me.id); if (!p) return '';
   const m = TASKS.filter(x => x.kind === 'daily' && x.date === today()).length;
-  return `<section class="card row" style="margin-top:var(--gap)"><img class="av" src="${esc(avUrl(p.avatar))}" alt="" style="height:60px">
+  return `<section class="card row" style="margin-top:var(--gap)"><img src="${esc(avUrl(p.avatar))}" alt="" style="height:60px">
     <div class="grow"><div class="tiny muted">${esc(t('partner'))}</div><b>${esc(p.name)}</b>
       ${m ? `<div class="tiny muted">${esc(t('partnerToday', { n: num(p.today), m: num(m) }))}</div>` : ''}</div>
-    <div class="center"><b class="num" style="font-size:20px">${num(p.points)}</b><div class="tiny muted">${esc(t('points'))}</div></div></section>`;
+    <div class="center"><b class="num" style="font-size:22px">${num(p.points)}</b><div class="tiny muted">${esc(t('points'))}</div></div></section>`;
 }
 
-// calendar strip: game weeks, history only (future days disabled)
-function clampSel(d) { const g = CFG.game; const last = addDays(g.last, 0); if (d < g.start) return g.start; if (d > last) return last; return d; }
-function calendar() {
-  const g = CFG.game, td = today();
-  const wk = Math.floor(Math.max(0, dayDiff(SEL, g.start)) / 7), ws = addDays(g.start, wk * 7);
-  const maxWk = Math.floor(Math.max(0, dayDiff(clampSel(td), g.start)) / 7);
-  let days = '';
-  for (let i = 0; i < 7; i++) {
-    const d = addDays(ws, i), inGame = d >= g.start && d <= g.last, future = d > td;
+// day strip: every game day up to today (history; future days stay hidden)
+function clampSel(d) { const g = CFG.game; if (d < g.start) return g.start; if (d > g.last) return g.last; return d; }
+function dayStrip() {
+  const g = CFG.game, td = today(), lastShown = clampSel(td);
+  let h = '';
+  for (let d = g.start, i = 1; d <= lastShown; d = addDays(d, 1), i++) {
     const dl = TASKS.filter(x => x.kind === 'daily' && x.date === d), dn = dl.filter(x => x.done).length;
-    const closed = dl.length && dl.every(x => now() >= x.closes);
-    const dot = !dl.length ? '' : dn === dl.length ? 'all' : dn ? 'part' : closed ? 'miss' : '';
-    days += `<button class="cal-day" data-act="sel" data-v="${d}" aria-pressed="${d === SEL}" ${!inGame || future ? 'disabled' : ''} aria-label="${esc(fmtDate(d))}">
-      <span class="tiny">${esc(fmtWd(d))}</span><b>${num(+d.slice(8))}</b><i class="dot ${dot}"></i></button>`;
+    h += `<button class="day ${dl.length && dn === dl.length ? 'all' : ''} ${d === td ? 'today' : ''}" data-act="sel" data-v="${d}" aria-pressed="${d === SEL}" aria-label="${esc(fmtDate(d))}">
+      <b>${esc(t('dayN', { n: num(i) }))}</b><span>${esc(fmtWd(d))} ${num(+d.slice(8))}</span><span class="cnt">${num(dn)}/${num(dl.length)}</span></button>`;
   }
-  return `<div class="section-title"><h2>${esc(t('week', { w: num(wk + 1) }))}</h2><span class="tiny muted">${esc(fmtDate(SEL))}</span></div>
-    <div class="cal"><button class="cal-nav" data-act="wk" data-v="-1" aria-label="الأسبوع السابق" ${wk ? '' : 'disabled'}>${svg('right')}</button>
-    <div class="cal-days">${days}</div><button class="cal-nav" data-act="wk" data-v="1" aria-label="الأسبوع التالي" ${wk < maxWk ? '' : 'disabled'}>${svg('left')}</button></div>`;
+  return `<div class="days" role="group">${h}</div>`;
 }
 function taskState(x) {
   const n = now();
@@ -416,20 +415,33 @@ function taskState(x) {
 }
 const sortT = (a, b) => a.sort - b.sort || a.id - b.id;
 function taskSections() {
-  const td = today(), n = now(); let h = '';
-  const sec = (title, list, extra = '') => list.length ? `<div class="section-title"><h2>${esc(title)}</h2>${extra}</div><div class="tasks">${list.sort(sortT).map(taskRow).join('')}</div>` : '';
-  if (SEL === td || SEL === clampSel(td) && td > CFG.game.last) {
+  const td = today(), n = now(), isToday = SEL === td || (SEL === clampSel(td) && td > CFG.game.last);
+  const group = (title, cls, list, extra = '') => list.length ? `<div class="group-title ${cls}">${esc(title)}${extra}</div><div class="tasks">${list.sort(sortT).map(taskRow).join('')}</div>` : '';
+  let shown = [], h = '';
+  if (isToday) {
     const pend = TASKS.filter(x => x.kind === 'daily' && x.date < td && n < x.closes && n >= x.opens);
-    if (pend.length) h += sec(t('pending'), pend, `<span class="tiny">${esc(t('closesTonight'))} <span class="countdown" data-cd="${Math.min(...pend.map(x => x.closes))}">${fmtLeft(Math.min(...pend.map(x => x.closes)) - n)}</span></span>`);
-    h += sec(t('todayHabits'), TASKS.filter(x => x.kind === 'daily' && x.date === td));
-    h += sec(t('weekly'), TASKS.filter(x => x.kind === 'weekly' && n >= x.opens && n < x.closes));
-    h += sec(t('bonus'), TASKS.filter(x => x.kind === 'bonus' && n >= x.opens && n < x.closes));
+    const daily = TASKS.filter(x => x.kind === 'daily' && x.date === td);
+    const weekly = TASKS.filter(x => x.kind === 'weekly' && n >= x.opens && n < x.closes);
+    const bonus = TASKS.filter(x => x.kind === 'bonus' && n >= x.opens && n < x.closes);
+    shown = [...daily, ...weekly];
+    const pc = pend.length ? Math.min(...pend.map(x => x.closes)) : 0;
+    h += group(t('pending'), 'pending', pend, `<span class="end">${esc(t('closesTonight'))} <span class="countdown" data-cd="${pc}">${fmtLeft(pc - n)}</span></span>`);
+    h += group(t('todayHabits'), '', daily);
+    h += group(t('weekly'), 'weekly', weekly);
+    h += group(t('bonus'), 'bonus', bonus, `<span class="tag">${esc(t('optional'))}</span>`);
   } else {
-    h += sec(t('dayOf', { date: fmtDate(SEL) }), TASKS.filter(x => x.kind === 'daily' && x.date === SEL), `<span class="tiny faint">${esc(t('readOnly'))}</span>`);
-    h += sec(t('weekly'), TASKS.filter(x => x.kind === 'weekly' && x.date <= SEL && SEL < addDays(x.date, 7)));
-    h += sec(t('bonus'), TASKS.filter(x => x.kind === 'bonus' && x.date === SEL));
+    const daily = TASKS.filter(x => x.kind === 'daily' && x.date === SEL);
+    const weekly = TASKS.filter(x => x.kind === 'weekly' && x.date <= SEL && SEL < addDays(x.date, 7));
+    shown = [...daily, ...weekly];
+    h += group(t('todayHabits'), '', daily, `<span class="end">${esc(t('readOnly', { date: fmtDate(SEL) }))}</span>`);
+    h += group(t('weekly'), 'weekly', weekly);
+    h += group(t('bonus'), 'bonus', TASKS.filter(x => x.kind === 'bonus' && x.date === SEL), `<span class="tag">${esc(t('optional'))}</span>`);
   }
-  return h || `<div class="empty" style="margin-top:var(--gap)">${esc(t('noTasks'))}</div>`;
+  const got = shown.filter(x => x.done).reduce((a, x) => a + x.points, 0), all = shown.reduce((a, x) => a + x.points, 0);
+  const closeAt = dayStartMs(addDays(td, 1));
+  const head = `<div class="tasks-head"><div><h2>${esc(isToday ? t('dayTasks') : fmtDate(SEL))}</h2><div class="small muted">${esc(t('progress', { n: num(got), m: num(all) }))}</div></div>
+    ${isToday && S.state === 'active' ? `<div class="cd-box"><div class="tiny muted">${esc(t('dayCloses'))}</div><b class="countdown" style="color:var(--text)" data-cd="${closeAt}">${fmtLeft(closeAt - n)}</b></div>` : ''}</div>`;
+  return head + (h || `<div class="empty" style="margin-top:12px">${esc(t('noTasks'))}</div>`);
 }
 function taskRow(x) {
   const st = taskState(x), open = st === 'active' || st === 'pending' || st === 'completed';
@@ -460,28 +472,28 @@ function units(tab) {
   const list = out.filter(u => tab === 'all' || (tab === 'pairs') === u.pair);
   return ranked(list.sort((a, b) => b.score - a.score));
 }
-function ranked(list) { let r = 0, prev = null; list.forEach((u, i) => { if (u.score !== prev) { r = i + 1; prev = u.score; } u.rank = r; }); return list; }
+function ranked(list) { let r = 0, prev = null; list.forEach((u, i) => { if (u.score !== prev) { r = i + 1; prev = u.score; } u.rank = r; }); return list; }   // ties share a rank
 function playerRanks() { return ranked(rowsOf().map(r => ({ ...r, score: r.points })).sort((a, b) => b.score - a.score)); }
 function myRank() { return playerRanks().find(r => r.id === S.me.id)?.rank; }
 const isMine = u => u.members.some(m => m.id === S.me.id);
-function lanesHtml(list, withCheckpoints) {
-  const max = Math.max(1, CFG.track?.max || 1);
-  const pct = p => Math.min(100, p / max * 100).toFixed(2);
-  const cps = withCheckpoints ? (CFG.track?.weeks || []).slice(0, -1).map((w, i) => `<div class="checkpoint" style="right:${pct(w)}%" title="${esc(t('weekN', { n: num(i + 1) }))}"><span>${num(i + 1)}</span></div>`).join('') : '';
-  return `<div class="lanes">${cps}${list.map(u => `<div class="lane ${u.pair ? 'pair' : ''} ${isMine(u) ? 'mine' : ''}" data-unit="${esc(u.key)}">
-    ${u.members.map((m, i) => `<div class="runner ${m.id === S.me.id ? 'me' : ''} ${u.pair && i === 0 ? 'top' : ''} ${m.points / max < .5 ? 'ahead' : 'behind'}" style="right:${pct(m.points)}%" title="${esc(m.name)} · ${num(m.points)}">
-      <img class="av" src="${esc(avUrl(m.avatar))}" alt="" loading="lazy"><span class="tag">${esc(m.name)}</span></div>`).join('')}</div>`).join('')}</div>`;
-}
-function trackHtml(list, cls = '') {
-  return `<div class="track-wrap ${cls}"><div class="track-scroll"><div class="track"><div class="startline" title="${esc(t('start_'))}"></div><div class="finish" title="${esc(t('finish'))}"></div>
-    ${lanesHtml(list, !cls)}</div></div></div>`;
+const trackMax = () => Math.max(1, CFG.track?.max || 1);
+function trackHtml(list, mini) {
+  const max = trackMax(), p = v => Math.min(1, v / max).toFixed(4);
+  const ticks = [.25, .5, .75].map(f => `<span class="t${f * 100}" style="right:calc(46px + (100% - 46px) * ${f})">${num(Math.round(max * f))}</span>`).join('');
+  const cps = (CFG.track?.weeks || []).slice(0, -1).map((w, i) => `<i class="cp" style="--p:${p(w)}" title="${esc(t('weekN', { n: num(i + 1) }))}"></i>`).join('');
+  const lanes = list.map(u => `<div class="lane ${u.pair ? 'pair' : ''} ${isMine(u) ? 'mine' : ''}" data-unit="${esc(u.key)}">
+      <div class="rk"><b>${num(u.rank)}</b></div><div class="run">${cps}
+      ${u.members.map((m, i) => `<div class="runner ${m.id === S.me.id ? 'me' : ''} ${u.pair && i === 0 ? 'top' : ''}" style="--p:${p(m.points)}">
+        <img src="${esc(avUrl(m.avatar))}" alt="" loading="lazy"><span class="tag">${esc(m.name)}<small>${num(m.points)}</small></span></div>`).join('')}</div></div>`).join('');
+  return `<div class="track-wrap ${mini ? 'mini' : ''}"><div class="track-head"><span class="h-start">${esc(t('start_'))}</span>${ticks}<span class="h-finish">${esc(t('finish'))}</span></div>
+    <div class="track-scroll">${lanes}</div></div>`;
 }
 function miniRace() {
   if (!BOARD) return '';
   const list = units('all'), i = list.findIndex(isMine);
   if (i < 0) return '';
   const near = list.slice(Math.max(0, i - 2), i + 3);
-  return `<div class="section-title"><h2>${esc(t('raceNear'))}</h2><button class="btn ghost sm" data-act="tab" data-v="race">${esc(t('seeRace'))}</button></div>${trackHtml(near, 'mini')}`;
+  return `<div class="section-title"><h2>${esc(t('raceNear'))}</h2><button class="btn ghost sm" data-act="tab" data-v="race">${esc(t('seeRace'))} ←</button></div>${trackHtml(near, true)}`;
 }
 function viewRace() {
   if (!BOARD) return `<div class="loading">جارٍ التحميل…</div>`;
@@ -491,35 +503,36 @@ function viewRace() {
   const q = SEARCH.trim();
   const partnerId = S.pair?.status === 'confirmed' ? S.pair.members.find(m => m.id !== S.me.id)?.id : null;
   const rowsH = board.filter(r => !q || (r.members ? r.members.some(m => m.name.includes(q)) : r.name.includes(q))).map(r => {
-    if (r.members) {   // pair entry
-      const mine = isMine(r);
-      return `<div class="board-row ${mine ? 'me' : ''}" data-row="${esc(r.key)}"><div class="rank">${num(r.rank)}</div>
-        <div class="avs">${r.members.map(m => `<img class="av" src="${esc(avUrl(m.avatar))}" alt="">`).join('')}</div>
-        <div class="grow"><b>${r.members.map(m => esc(m.name)).join(' و ')}</b><div class="tiny muted">${r.members.map(m => num(m.points)).join(' · ')}</div></div>
+    if (r.members) {   // pair entry, ranked by the average
+      return `<div class="board-row ${isMine(r) ? 'me' : ''}" data-row="${esc(r.key)}"><div class="rank">${num(r.rank)}</div>
+        <div class="avs">${r.members.map(m => `<img src="${esc(avUrl(m.avatar))}" alt="">`).join('')}</div>
+        <div><b>${r.members.map(m => esc(m.name)).join(' و ')}</b><div class="tiny muted">${r.members.map(m => num(m.points)).join(' · ')}</div></div>
         <div class="center"><div class="score">${num(Math.round(r.score * 10) / 10)}</div><div class="tiny muted">${esc(t('avgPts'))}</div></div></div>`;
     }
     return `<div class="board-row ${r.id === S.me.id ? 'me' : r.id === partnerId ? 'partner' : ''}" data-row="${esc(r.id)}"><div class="rank">${num(r.rank)}</div>
-      <img class="av" src="${esc(avUrl(r.avatar))}" alt=""><div class="grow"><b>${esc(r.name)}</b></div><div class="score">${num(r.points ?? r.score)}</div></div>`;
+      <img src="${esc(avUrl(r.avatar))}" alt=""><div><b>${esc(r.name)}</b></div><div class="score">${num(r.points ?? r.score)}</div></div>`;
   }).join('');
-  return `<div class="tabs seg" role="tablist" style="margin-bottom:12px">${tabs.map(([k, l]) => `<button role="tab" data-act="rtab" data-v="${k}" aria-pressed="${RACE_TAB === k}">${esc(t(l))}</button>`).join('')}</div>
+  return `<div class="seg" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-act="rtab" data-v="${k}" aria-pressed="${RACE_TAB === k}">${esc(t(l))}</button>`).join('')}</div>
     ${list.length ? trackHtml(list) : `<div class="empty">${esc(t('noOne'))}</div>`}
-    <div class="search"><input class="input grow" id="raceSearch" placeholder="${esc(t('search'))}" value="${esc(SEARCH)}" maxlength="24">
+    <div class="section-title"><h2>${esc(t('board'))}</h2></div>
+    <div class="search" style="margin-top:0"><input class="input" id="raceSearch" placeholder="${esc(t('search'))}" value="${esc(SEARCH)}" maxlength="24">
       <button class="btn secondary" data-act="findMe">${esc(t('findMe'))}</button></div>
-    <div class="board">${rowsH || `<div class="empty">${esc(t('noOne'))}</div>`}</div>`;
+    <div class="board">${rowsH || `<div class="empty">${esc(t('noOne'))}</div>`}</div>
+    ${viewAch()}`;
 }
 function bindRace() {
   const inp = document.getElementById('raceSearch');
   inp?.addEventListener('input', () => { SEARCH = inp.value; const pos = inp.selectionStart; render(); const n = document.getElementById('raceSearch'); n.focus(); n.setSelectionRange(pos, pos); });
 }
 function findMe() {
-  const lane = app.querySelector('.track-scroll .lane.mine'), sc = app.querySelector('.track-scroll');
+  const lane = app.querySelector('.track-scroll .lane.mine'), sc = app.querySelector('.track-wrap:not(.mini) .track-scroll');
   if (lane && sc) { sc.scrollTo({ top: lane.offsetTop - sc.clientHeight / 2 + lane.offsetHeight / 2, behavior: reduced() ? 'auto' : 'smooth' }); lane.classList.add('flash'); }
   const pid = S.pair?.status === 'confirmed' ? S.pair.id : null;
   const row = app.querySelector(`.board-row[data-row="${CSS.escape(RACE_TAB === 'pairs' && pid ? pid : S.me.id)}"]`);
   if (row) { setTimeout(() => row.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' }), 350); row.classList.add('flash'); }
 }
 
-// ── achievements ──
+// ── achievements (shown under the race) ──
 function achProgress(a) {
   const done = TASKS.filter(x => x.done);
   const v = { first_task: done.length ? 1 : 0, streak: S.streak.longest, total_tasks: done.length, total_points: S.points,
@@ -528,9 +541,9 @@ function achProgress(a) {
 }
 function viewAch() {
   const list = S.achievements || [];
-  if (!list.length) return `<div class="empty">${esc(t('achSoon'))}</div>`;
-  return `<div class="section-title" style="margin-top:6px"><h2>${esc(t('achTitle'))}</h2><span class="chip">${num(list.filter(a => a.unlockedAt).length)} / ${num(list.length)}</span></div>
-    <div class="ach-grid">${list.map(a => {
+  const head = `<div class="section-title"><h2>${esc(t('achTitle'))}</h2>${list.length ? `<span class="chip">${num(list.filter(a => a.unlockedAt).length)} / ${num(list.length)}</span>` : ''}</div>`;
+  if (!list.length) return head + `<div class="empty">${esc(t('achSoon'))}</div>`;
+  return head + `<div class="ach-grid">${list.map(a => {
       const p = a.unlockedAt ? null : achProgress(a);
       return `<button class="ach ${a.unlockedAt ? '' : 'locked'}" data-act="ach" data-v="${a.id}">
         <div class="art">${a.image ? `<img src="${esc(a.image)}" alt="" class="px">` : '<div class="placeholder"></div>'}</div>
@@ -540,27 +553,28 @@ function viewAch() {
 }
 function achSheet(id) {
   const a = (S.achievements || []).find(x => x.id === +id); if (!a) return;
-  sheet(`<div class="ach-sheet-art">${a.image ? `<img src="${esc(a.image)}" alt="" class="px" style="${a.unlockedAt ? '' : 'filter:grayscale(1) brightness(.3)'}">` : '<div class="placeholder"></div>'}</div>
+  sheet(`<div class="ach-sheet-art center" style="margin-bottom:10px">${a.image ? `<img src="${esc(a.image)}" alt="" class="px" style="max-height:140px;${a.unlockedAt ? '' : 'filter:grayscale(1) opacity(.4)'}">` : '<div class="placeholder" style="margin:auto"></div>'}</div>
     <h2 class="center">${esc(a.name)}</h2><p class="center muted">${esc(a.description || a.hint || '')}</p>
     <p class="center small">${esc(a.unlockedAt ? t('unlockedOn', { date: fmtWhen(Date.parse(a.unlockedAt)) }) : t('achLocked'))}</p>
     <button class="btn block" data-act="closeSheet">${esc(t('done'))}</button>`);
 }
 
-// ── profile ──
+// ── my account (opened from the circle in the header) ──
 function viewProfile() {
-  const done = TASKS.filter(x => x.done).length, th = document.documentElement.dataset.theme || 'night', pre = S.state === 'pre';
-  return `<section class="card center"><img class="av" src="${esc(avUrl(S.me.avatar))}" alt="" style="height:130px"><h1>${esc(S.me.name)}</h1>
+  const done = TASKS.filter(x => x.done).length, th = document.documentElement.dataset.theme === 'night' ? 'night' : 'day', pre = S.state === 'pre';
+  return `<button class="btn ghost sm" data-act="tab" data-v="home" style="margin-bottom:8px">→ ${esc(t('back'))}</button>
+    <section class="card profile-head"><div class="big-av"><img src="${esc(avUrl(S.me.avatar))}" alt=""></div><h1>${esc(S.me.name)}</h1>
       <div class="tiny faint" dir="ltr">@${esc(S.me.username)}</div>
       <button class="btn secondary sm" style="margin-top:12px" data-act="editProfile">${esc(t('editProfile'))}</button></section>
-    <div class="stats" style="margin-top:var(--gap)"><div class="stat"><b>${num(S.streak.longest)}</b><span>${esc(t('longest'))}</span></div>
+    <div class="stats"><div class="stat"><b>${num(S.streak.longest)}</b><span>${esc(t('longest'))}</span></div>
       <div class="stat"><b>${num(done)}</b><span>${esc(t('tasksDone'))}</span></div><div class="stat"><b>${num(S.streak.success)}</b><span>${esc(t('successDays'))}</span></div></div>
     <div class="section-title"><h2>${esc(t('modeLabel'))}</h2><span class="chip">${esc(S.me.mode === 'pair' ? t('modePair') : t('modeInd'))}</span></div>
     ${S.me.mode === 'pair' ? pairPanel() : ''}
     ${pre && !S.pair && !S.outgoing ? `<button class="btn secondary sm" style="margin-top:10px" data-act="switchMode" data-v="${S.me.mode === 'pair' ? 'individual' : 'pair'}">${esc(S.me.mode === 'pair' ? t('switchToInd') : t('switchToPair'))}</button>` : ''}
     <div class="section-title"><h2>${esc(t('theme'))}</h2></div>
-    <div class="seg"><button data-act="setTheme" data-v="night" aria-pressed="${th === 'night'}">${esc(t('night'))}</button><button data-act="setTheme" data-v="day" aria-pressed="${th === 'day'}">${esc(t('dayMode'))}</button></div>
-    <button class="btn ghost block" style="margin-top:20px" data-act="logout">${esc(t('logout'))}</button>
-    <div class="logos"><img src="img/logo-crescent.webp" alt="أُهبة"><img src="img/logo-ishraq.webp" alt="إشراق ٤"></div>`;
+    <div class="seg"><button data-act="setTheme" data-v="day" aria-pressed="${th === 'day'}">${esc(t('dayMode'))}</button><button data-act="setTheme" data-v="night" aria-pressed="${th === 'night'}">${esc(t('night'))}</button></div>
+    <button class="btn secondary block" style="margin-top:20px" data-act="logout">${esc(t('logout'))}</button>
+    <div class="logos"><img src="img/logo-crescent.webp" alt="أُهبة"><img src="img/logo-ishraq.webp" alt="إشراق 4"></div>`;
 }
 function editProfile() {
   ONB.editAv = S.me.avatar;
@@ -708,13 +722,12 @@ async function onClick(e) {
     case 'tab': TAB = v; render(); return scrollTo(0, 0);
     case 'toggle': return toggleTask(+v);
     case 'sel': SEL = v; return render();
-    case 'wk': { const g = CFG.game, wk = Math.floor(dayDiff(SEL, g.start) / 7) + +v; let d = addDays(g.start, wk * 7 + 6); if (d > today()) d = today(); SEL = clampSel(d); return render(); }
     case 'rtab': RACE_TAB = v; return render();
     case 'findMe': return findMe();
     case 'ach': return achSheet(v);
     case 'closeSheet': return closeSheet();
     case 'theme': case 'setTheme': {
-      const th = act === 'setTheme' ? v : (document.documentElement.dataset.theme === 'day' ? 'night' : 'day');
+      const th = act === 'setTheme' ? v : (document.documentElement.dataset.theme === 'night' ? 'day' : 'night');
       document.documentElement.dataset.theme = th; localStorage.setItem('dima-theme', th); return S ? render() : renderAuth();
     }
     case 'logout': await sb.auth.signOut(); S = null; BOARD = null; ONB = {}; TAB = 'home'; return renderAuth();
