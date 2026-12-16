@@ -1,0 +1,62 @@
+/* ديمة — controller dashboard (uses the same tokens and glass as the player site) */
+body.ctl { font-size: 14.5px; }
+.ctl-shell { display: grid; grid-template-columns: 230px 1fr; gap: 18px; max-width: 1400px; margin: 0 auto; padding: 18px; min-height: 100vh; }
+.ctl-side { position: sticky; top: 18px; align-self: start; padding: 18px 12px; display: grid; gap: 14px; }
+.ctl-side .brand-mini { padding: 0 8px; }
+.ctl-side nav { display: grid; gap: 4px; }
+.ctl-side nav button { text-align: start; border: 0; background: transparent; cursor: pointer; padding: 10px 12px; border-radius: 14px; font-weight: 600; color: var(--text-2);
+  transition: background .2s, color .2s; }
+.ctl-side nav button[aria-current="page"] { background: linear-gradient(140deg, var(--primary-2), var(--primary)); color: #fff; box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 28%, transparent); }
+.side-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 8px; }
+.ctl-main { min-width: 0; padding-bottom: 60px; }
+.ctl-main > * + * { margin-top: 14px; }
+.ctl-main h2.h { margin: 22px 4px 10px; }
+.seg.sub { max-width: 640px; margin: 16px 0 6px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ctl .stat-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.table-wrap { overflow-x: auto; padding: 6px; }
+table { width: 100%; border-collapse: separate; border-spacing: 0 4px; font-size: 13.5px; }
+th { text-align: start; font-size: 12px; color: var(--text-3); font-weight: 600; padding: 4px 10px; white-space: nowrap; }
+td { padding: 8px 10px; background: var(--glass-bg); vertical-align: middle; }
+td:first-child { border-start-start-radius: 12px; border-end-start-radius: 12px; } td:last-child { border-start-end-radius: 12px; border-end-end-radius: 12px; }
+tr.off td { opacity: .55; }
+.av-s { height: 36px; display: block; }
+.form { display: grid; gap: 10px; }
+.form label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.form label.chk, label.chk { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; color: var(--text); }
+textarea.input { resize: vertical; min-height: 0; line-height: 1.6; }
+select.input { appearance: auto; }
+.sheet.wide { max-width: 640px; }
+.qr { width: 200px; height: 200px; background: #fff; border-radius: 16px; padding: 8px; margin: 10px auto; display: block; }
+.code-in { text-align: center; font-size: 26px; letter-spacing: .3em; font-variant-numeric: tabular-nums; }
+.file { cursor: pointer; }
+.ach-edit { display: flex; align-items: center; gap: 14px; }
+.ach-edit .art { width: 90px; height: 90px; display: grid; place-items: center; border-radius: 18px; background: var(--glass-bg-2); box-shadow: inset 0 0 0 1px var(--glass-edge-2); }
+.ach-edit .art img { max-width: 80px; max-height: 80px; }
+.quote-row textarea { margin-bottom: 8px; }
+.quote-row .row label.tiny { display: flex; align-items: center; gap: 6px; }
+.quote-row input[type=date] { min-height: 38px; padding: 4px 8px; width: auto; }
+.toast.bad { color: var(--error); }
+details summary { cursor: pointer; font-weight: 600; }
+
+/* visual editor */
+.editor { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 14px; align-items: start; }
+.ed-preview { padding: 10px; }
+.ed-bar { gap: 8px; margin-bottom: 10px; }
+.sm-seg { margin: 0; } .sm-seg button { min-height: 32px; font-size: 12.5px; padding: 0 10px; }
+.frame-box { width: 100%; overflow: auto; border-radius: 18px; background: var(--bg-flat); box-shadow: inset 0 0 0 1px var(--glass-edge-2); display: grid; justify-items: center; }
+.frame-box iframe { width: min(var(--w), 100%); height: 78vh; border: 0; background: transparent; }
+.ed-side { display: grid; gap: 12px; position: sticky; top: 18px; max-height: calc(100vh - 36px); overflow-y: auto; }
+.ed-side h2 { margin-bottom: 8px; }
+.tokens { display: grid; gap: 6px; margin-bottom: 8px; }
+.token { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.token span { flex: 1; } .token input { width: 42px; height: 30px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; padding: 0; }
+.token i { color: var(--done); font-style: normal; }
+
+@media (max-width: 1000px) { .editor { grid-template-columns: 1fr; } .ed-side { position: static; max-height: none; } }
+@media (max-width: 760px) {
+  .ctl-shell { grid-template-columns: 1fr; padding: 12px; }
+  .ctl-side { position: static; }
+  .ctl-side nav { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; }
+  .grid2 { grid-template-columns: 1fr; }
+}
