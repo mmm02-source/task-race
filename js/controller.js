@@ -23,7 +23,7 @@ let CFG = null, ME = null, TAB = 'overview', SUB = {}, DATA = {}, TEXTS = {}, ED
 const ERR = { not_authorized: 'غير مصرّح: يلزم حساب إشراف', username_taken: 'هذا الاسم مستخدم', invalid_username: 'الاسم غير صالح (2–24 حرفًا بلا رموز)', not_found: 'غير موجود', invalid_credentials: 'اسم المستخدم أو كلمة المرور غير صحيحة',
   already_started: 'لا يمكن تغيير البداية أو المنطقة الزمنية بعد بدء النشاط', date_in_past: 'التاريخ في الماضي', invalid_dates: 'التواريخ غير صحيحة',
   invalid_timezone: 'منطقة زمنية غير معروفة', section_locked: 'لا يمكن نقل مهمة صدرت إلى القسم الآخر', invalid_appearance: 'قيمة مظهر غير مسموحة',
-  invalid_font: 'رابط الخط غير مسموح', weak_password: 'كلمة المرور من 6 إلى 72 حرفًا', not_self: 'لا يمكنك إيقاف حسابك', too_large: 'المحتوى كبير جدًا' };
+  invalid_font: 'رابط الخط غير مسموح', weak_password: 'كلمة المرور من 6 إلى 72 حرفًا', not_self: 'لا يمكنك إيقاف حسابك', too_large: 'المحتوى كبير جدًا', invalid_points: 'رقم غير صحيح' };
 function errMsg(e) {
   const m = String(e?.message || e || '');
   if (/invalid login credentials/i.test(m)) return ERR.invalid_credentials;
@@ -470,6 +470,10 @@ VIEWS.settings = async main => {
       ${started ? '<p class="tiny muted">بدأ النشاط، لذلك أُقفلت البداية والمنطقة الزمنية حفاظًا على السجلات. يمكن التمديد في أي وقت دون فقدان أي سجل.</p>' : ''}
       <p class="tiny muted">مهلة الإكمال بعد آخر يوم تنتهي في ${esc(fmtDT(new Date(o.finalClose).toISOString()))}. ديمة ومشكاه تُجدولان كلٌّ بمهامها؛ يمكن أن تنتهي مشكاه وتبقى ديمة مستمرة.</p>
       <button class="btn sm" type="submit">حفظ المواعيد</button><div id="cfMsg"></div></form></section>
+    <section class="glass pad"><h2>المضمار</h2>
+      <p class="small muted">عدد النقاط اللازمة للوصول إلى خط النهاية في مشكاه. اتركيه فارغًا ليُحسب تلقائيًا من مجموع نقاط مهام مشكاه المجدولة حاليًا (الآن: ${num(CFG?.track?.auto ?? 0)}).</p>
+      <form id="trf" class="row wrap"><input class="input" type="number" name="pts" min="1" max="100000" placeholder="تلقائي" value="${c.track_points ?? ''}" style="width:140px">
+        <button class="btn sm" type="submit">حفظ</button><span class="small muted">خط النهاية الحالي: ${num(CFG?.track?.max ?? 0)} نقطة</span></form></section>
     <section class="glass pad"><h2>التسجيل</h2><div class="row wrap">${[['open', 'مفتوح'], ['invite', 'برمز دعوة'], ['closed', 'مغلق']].map(([k, l]) => `<button class="btn ${c.registration_mode === k ? '' : 'secondary'} sm" data-act="regMode" data-v="${k}">${l}</button>`).join('')}</div>
       ${c.registration_mode === 'invite' ? `<div class="row wrap" style="margin-top:10px"><input class="input" type="number" id="invN" value="1" min="1" max="50" style="width:90px"><input class="input" type="number" id="invU" value="30" min="1" max="500" style="width:90px">
         <button class="btn sm" data-act="mkInv">إنشاء رموز (العدد · مرات الاستخدام)</button></div>
@@ -502,6 +506,10 @@ VIEWS.settings = async main => {
     const n = f.n.value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
     try { await rpc('admin_add_controller', { p_name: n, p_password: f.p.value }); toast('أُضيف حساب الإشراف «' + n + '». أرسلي له الرابط والاسم وكلمة المرور بنفسك.'); showTab('settings'); }
     catch (e) { bt.disabled = false; toast(errMsg(e), true); }
+  });
+  $('trf').addEventListener('submit', async ev => {
+    ev.preventDefault(); const v = ev.target.pts.value.trim();
+    try { await rpc('admin_set_track', { p_points: v ? +v : null }); CFG = await rpc('public_config'); toast('حُفظ طول المضمار'); showTab('settings'); } catch (e) { toast(errMsg(e), true); }
   });
   $('cf').addEventListener('submit', async ev => {
     ev.preventDefault(); const f = ev.target, p = { last_release_date: f.last_release_date.value };
