@@ -38,7 +38,8 @@ The pre-launch participant reset (owner-authorized, once) is done: from now on n
   `_controller_email(username)`, so a player-site login never gives controller access. Without a valid link the page shows
   «الصفحة غير موجودة». Controllers add/disable other controllers and change passwords in الإعدادات ← حسابات الإشراف.
   To replace a leaked link: update `controller_gate.link_key`, then recompute `auth.users.email` and identities' `email` for
-  every admin with `_controller_email(username)` and delete their `auth.sessions`.
+  every admin with `_controller_email(username)` and delete their `auth.sessions`. Names are matched forgivingly (migration 113,
+  `_ctl_name`: leading «ال», أ/إ/آ/ا and Arabic/English digits ignored).
 
 ## Architecture
 
