@@ -61,3 +61,8 @@ details summary { cursor: pointer; font-weight: 600; }
   .grid2 { grid-template-columns: 1fr; }
 }
 [hidden] { display: none !important; }
+/* visual editor: sliders and image rows */
+.slider { display: block; }
+.slider input[type=range] { width: 100%; accent-color: var(--primary-2, #3d4c8c); }
+.img-row .row { gap: 8px; align-items: center; }
+.ed-bar .chk { font-size: 13px; }

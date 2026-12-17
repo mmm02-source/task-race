@@ -163,7 +163,11 @@ async function templatesView(main, sec) {
     <button class="btn sm" data-act="editTpl" data-sec="${sec}" data-v="">+ مهمة جديدة</button></div>
     <p class="small muted">${sec === 'dima' ? 'تُنشأ نسخة خاصة لكل مشاركة. يمكن جدولة عادات متدرجة: عادة أ من الأسبوع الأول، ثم ب من الأسبوع الثاني… وتبقى السابقة مستمرة حتى تاريخ انتهائها.' : 'النقاط تُحسب في مشكاه فقط ولا تؤثر في ديمة. مهام الحفظ: اختاري «أسبوعية» وتاريخ بداية يوم أربعاء — تُفتح الأربعاء 00:00 بتوقيت مكة، وتُحسب كاملة حتى الثلاثاء 11:59 م، ثم تبقى متاحة بنقاط التأخير حتى الموعد النهائي للمسابقة. تعديل النقاط يغيّر المهام القادمة فقط.'}</p>
     <div class="table-wrap glass-light"><table><thead><tr><th>العنوان</th><th>النوع</th><th>المواعيد</th>${sec === 'mishkah' ? '<th>النقاط (في الموعد / متأخرة)</th><th>إنجازات</th>' : '<th>السلسلة</th>'}<th>صدرت</th><th>الحالة</th><th></th></tr></thead>
-    <tbody>${rows || '<tr><td colspan="8" class="center muted">لا توجد مهام بعد.</td></tr>'}</tbody></table></div>`);
+    <tbody>${rows || '<tr><td colspan="8" class="center muted">لا توجد مهام بعد.</td></tr>'}</tbody></table></div>
+    <details class="glass-light pad" style="margin-top:14px"><summary><b>معاينة الجدول القادم</b> <span class="tiny muted">(ماذا سيظهر في كل يوم)</span></summary>
+      <div class="row wrap" style="margin-top:8px"><label class="tiny">من<input class="input" type="date" id="spFrom" value="${esc([new Intl.DateTimeFormat("en-CA", { timeZone: tz() }).format(new Date()), CFG.game.start].sort().at(-1))}"></label>
+      <label class="tiny">عدد الأيام<input class="input" type="number" id="spDays" min="1" max="120" value="${sec === 'mishkah' ? 56 : 14}" style="width:90px"></label>
+      <button class="btn secondary sm" data-act="schedPrev" data-sec="${sec}">عرض</button></div><div id="spOut"></div></details>`);
 }
 function tplForm(sec, id) {
   const t = (DATA['tpl_' + sec] || []).find(x => x.id === +id) || { kind: sec === 'mishkah' ? 'weekly' : 'daily', start_date: sec === 'mishkah' ? nextWed() : CFG.game.start, end_date: sec === 'mishkah' ? nextWed() : '', points: 10, late_points: 5, active: true, counts_streak: true, optional: false, sort: 0 };
@@ -293,6 +297,7 @@ const quoteRow = (q, i, n) => `<form class="glass-light pad quote-row" data-id="
     <input type="hidden" name="archived" value="${q.archived ? '1' : ''}">
     <button class="btn sm" type="submit">${q.id ? 'حفظ' : 'إضافة'}</button>
     ${q.id && i >= 0 ? `<button class="icon-btn sm" type="button" data-act="qMove" data-v="${q.id}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="أعلى">▲</button><button class="icon-btn sm" type="button" data-act="qMove" data-v="${q.id}" data-d="1" ${i === n - 1 ? 'disabled' : ''} aria-label="أسفل">▼</button>` : ''}
+    ${q.id && !q.archived && q.enabled ? `<button class="btn secondary sm" type="button" data-act="qToday" data-v="${q.id}">اعرضيه اليوم الآن</button>` : ''}
     ${q.id ? `<button class="btn ghost sm" type="button" data-act="${q.archived ? 'qRestore' : 'qDel'}" data-v="${q.id}">${q.archived ? 'استعادة' : 'حذف / أرشفة'}</button>` : ''}</div>
   ${q.id ? `<div class="tiny faint">استُخدم ${num(q.used)} مرة${q.lastUsed ? ' · آخر مرة ' + esc(fmtD(q.lastUsed)) : ''}</div>` : ''}</form>`;
 
@@ -345,34 +350,58 @@ async function rankView(s) {
 
 // ════════ appearance & content: visual editor ════════
 const TOKENS = [['--primary', 'اللون الرئيسي'], ['--primary-2', 'اللون الرئيسي الفاتح'], ['--accent', 'لون التمييز'], ['--text', 'النص'], ['--text-2', 'النص الثانوي'],
-  ['--bg-a', 'الخلفية (أعلى)'], ['--bg-b', 'الخلفية (أسفل)'], ['--done', 'لون الإنجاز (البرتقالي)'],
-  ['--track-1', 'المضمار 1'], ['--track-2', 'المضمار 2'], ['--track-head', 'رأس المضمار']];
+  ['--bg-1', 'الخلفية: الإضاءة الأولى'], ['--bg-2', 'الخلفية: الإضاءة الثانية'], ['--bg-3', 'الخلفية: التدرج (بداية)'], ['--bg-4', 'الخلفية: التدرج (وسط)'], ['--bg-5', 'الخلفية: التدرج (نهاية)'],
+  ['--done', 'لون الإنجاز (البرتقالي)'], ['--pts', 'لون النقاط'], ['--track-1', 'المضمار 1'], ['--track-2', 'المضمار 2'], ['--track-head', 'رأس المضمار']];
+// global design sliders (theme-independent → appearance.all); defaults = the approved design
+const SLIDERS = [['--zoom', 'حجم النصوص والعناصر', 0.85, 1.2, 0.01, 1, '', v => Math.round(v * 100) + '٪'],
+  ['--fw-title', 'سماكة العناوين', 500, 800, 100, 700, '', v => v],
+  ['--radius', 'استدارة الحواف', 8, 34, 1, 22, 'px', v => v + 'px'],
+  ['--gap', 'المسافات بين العناصر', 8, 28, 1, 16, 'px', v => v + 'px'],
+  ['--blur', 'ضبابية الزجاج', 0, 40, 1, 20, 'px', v => v + 'px'],
+  ['--dense', 'كثافة الزجاج (أقل شفافية)', 0, 80, 1, 0, '%', v => v + '٪']];
+const IMAGES = [['orange', 'البرتقالة (السلسلة)', 'img/orange.webp', true], ['star', 'النجمة (نقاطي)', 'img/px-star.webp', true], ['medal', 'الميدالية (ترتيبي)', 'img/px-medal.webp', true]];
+const avKey = id => 'av-' + String(id).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 27);
 VIEWS.look = async main => {
   const site = await rpc('admin_site'); DATA.site = site;
   DATA.draft = { content: { ...(site.content?.draft || {}) }, appearance: JSON.parse(JSON.stringify(site.appearance?.draft || {})) };
-  main.innerHTML = `<h1>المظهر والمحتوى</h1><p class="small muted">اضغطي على أي نص في المعاينة لتعديله. التعديلات تُحفظ مسودةً أولًا، ولا تظهر للمشاركات إلا بعد «نشر». المظهر لا يغيّر أي قاعدة في اللعبة أو الأمان.</p>
+  EDITOR.hist = [JSON.stringify(DATA.draft)]; EDITOR.plain = false;
+  drawLook(main);
+};
+function drawLook(main) {
+  const site = DATA.site, A = DATA.draft.appearance;
+  const dirty = JSON.stringify(DATA.draft) !== JSON.stringify({ content: site.content?.published || {}, appearance: site.appearance?.published || {} });
+  main.innerHTML = `<h1>المظهر والمحتوى</h1><p class="small muted">اضغطي على أي نص أو صورة عليها ✎ في المعاينة لتعديلها. التعديلات مسودة أولًا ولا تظهر للمشاركات إلا بعد «نشر». المظهر لا يغيّر أي قاعدة في اللعبة أو الأمان.</p>
     <div class="editor">
       <div class="ed-preview glass-light"><div class="row wrap ed-bar">
         <div class="seg sm-seg" data-n="4" data-i="${['dima', 'mishkah', 'profile', 'auth'].indexOf(EDITOR.screen || 'dima')}"><span class="seg-ind"></span>${[['dima', 'ديمة'], ['mishkah', 'مشكاه'], ['profile', 'الحساب'], ['auth', 'الدخول']].map(([k, l]) => `<button data-act="edScreen" data-v="${k}" aria-pressed="${(EDITOR.screen || 'dima') === k}">${l}</button>`).join('')}</div>
         <div class="seg sm-seg" data-n="2" data-i="${EDITOR.width === 390 ? 0 : 1}"><span class="seg-ind"></span><button data-act="edWidth" data-v="390" aria-pressed="${EDITOR.width === 390}">جوال</button><button data-act="edWidth" data-v="1100" aria-pressed="${EDITOR.width !== 390}">حاسوب</button></div>
-        <div class="seg sm-seg" data-n="2" data-i="${EDITOR.theme === 'day' ? 0 : 1}"><span class="seg-ind"></span><button data-act="edTheme" data-v="day" aria-pressed="${EDITOR.theme === 'day'}">نهاري</button><button data-act="edTheme" data-v="night" aria-pressed="${EDITOR.theme === 'night'}">ليلي</button></div></div>
+        <div class="seg sm-seg" data-n="2" data-i="${EDITOR.theme === 'day' ? 0 : 1}"><span class="seg-ind"></span><button data-act="edTheme" data-v="day" aria-pressed="${EDITOR.theme === 'day'}">نهاري</button><button data-act="edTheme" data-v="night" aria-pressed="${EDITOR.theme === 'night'}">ليلي</button></div>
+        <label class="chk"><input type="checkbox" id="edPlain" ${EDITOR.plain ? 'checked' : ''}> معاينة كمشاركة</label>
+        <button class="btn ghost sm" data-act="edUndo" id="edUndo" ${EDITOR.hist.length > 1 ? '' : 'disabled'}>↶ تراجع</button></div>
         <div class="frame-box" style="--w:${EDITOR.width}px"><iframe id="pv" src="index.html?edit=1" title="معاينة"></iframe></div></div>
       <div class="ed-side">
-        <section class="glass pad"><h2>النص المحدد</h2><div id="edField"><p class="small muted">اضغطي على نص في المعاينة.</p></div></section>
-        <section class="glass pad"><h2>الألوان (${EDITOR.theme === 'day' ? 'النهاري' : 'الليلي'})</h2><div class="tokens">${TOKENS.map(([k, l]) => tokenRow(k, l)).join('')}</div>
+        <section class="glass pad"><h2>العنصر المحدد</h2><div id="edField"><p class="small muted">اضغطي على نص أو صورة في المعاينة.</p></div></section>
+        <section class="glass pad"><h2>الألوان والخلفية (${EDITOR.theme === 'day' ? 'النهاري' : 'الليلي'})</h2><div class="tokens">${TOKENS.map(([k, l]) => tokenRow(k, l)).join('')}</div>
           <button class="btn ghost sm" data-act="resetTokens">العودة للألوان الأصلية في هذا الوضع</button></section>
+        <section class="glass pad"><h2>التصميم العام</h2><div class="stack">${SLIDERS.map(sliderRow).join('')}</div>
+          <button class="btn ghost sm" data-act="resetAll">إرجاع القيم الأصلية</button></section>
+        <section class="glass pad"><h2>الصور</h2><div class="stack" id="imgList">${IMAGES.map(([k, l, d]) => imgRow(k, l, d)).join('')}
+          <details><summary class="small">صور الشخصيات</summary><div class="stack" style="margin-top:8px">${(CFG.avatars || []).map(a => imgRow(avKey(a[0]), 'شخصية', a[1])).join('')}</div></details></div></section>
         <section class="glass pad"><h2>الخط</h2><p class="tiny muted">ملف woff2 أو ttf أو otf (حتى 2 ميغابايت) — تأكدي أن رخصته تسمح باستخدامه على الويب.</p>
           <label class="btn secondary sm file">رفع ملف خط<input type="file" id="fontFile" accept=".woff2,.woff,.ttf,.otf" hidden></label>
-          ${DATA.draft.appearance.fontUrl ? `<p class="tiny">الخط الحالي في المسودة ✓ <button class="btn ghost sm" data-act="clearFont">إزالة</button></p>` : ''}</section>
-        <section class="glass pad"><h2>النشر</h2><div class="row wrap"><button class="btn secondary" data-act="saveDraft">حفظ المسودة</button><button class="btn" data-act="publish">نشر للجميع</button></div>
+          ${A.fontUrl ? `<p class="tiny">الخط الحالي في المسودة ✓ <button class="btn ghost sm" data-act="clearFont">إزالة</button></p>` : ''}</section>
+        <section class="glass pad"><h2>النشر</h2>${dirty ? '<p class="note">في المسودة تعديلات لم تُنشر بعد.</p>' : '<p class="tiny muted">المسودة مطابقة للمنشور.</p>'}
+          <div class="row wrap"><button class="btn secondary" data-act="saveDraft">حفظ المسودة</button><button class="btn" data-act="publish">نشر للجميع</button></div>
+          <div class="row wrap" style="margin-top:8px"><button class="btn ghost sm" data-act="discardDraft">تجاهل المسودة (العودة للمنشور)</button><button class="btn ghost sm" data-act="resetOriginal">العودة للتصميم الأصلي المعتمد</button></div>
           <p class="tiny muted">آخر نشر: ${esc(fmtDT(site.content?.publishedAt || site.appearance?.publishedAt))}</p><div id="versions"></div></section>
       </div></div>`;
   loadVersions();
   $('fontFile').addEventListener('change', async ev => {
     const f = ev.target.files[0]; if (!f) return;
-    try { DATA.draft.appearance.fontUrl = await upload(f, 'fonts'); DATA.draft.appearance.fontName = f.name.slice(0, 60); pushPreview(); toast('رُفع الخط — احفظي المسودة'); } catch (e) { toast(errMsg(e), true); }
+    try { A.fontUrl = await upload(f, 'fonts'); A.fontName = f.name.slice(0, 60); changed(); toast('رُفع الخط — احفظي المسودة'); } catch (e) { toast(errMsg(e), true); }
   });
-};
+  $('edPlain').addEventListener('change', e => { EDITOR.plain = e.target.checked; $('pv')?.contentWindow?.postMessage({ type: 'dima-plain', on: EDITOR.plain }, location.origin); });
+}
 const toHex = v => /^#[0-9a-f]{6}$/i.test(v || '') ? v : '';
 function tokenRow(k, l) {
   const cur = DATA.draft.appearance?.[EDITOR.theme]?.[k] || '';
@@ -381,21 +410,49 @@ function tokenRow(k, l) {
   const def = getComputedStyle(probe).getPropertyValue(k).trim();
   return `<label class="token"><span>${l}</span><input type="color" data-token="${k}" value="${esc(toHex(cur) || toHex(def) || '#3f6fae')}">${cur ? '<i class="tiny">معدّل</i>' : ''}</label>`;
 }
+function sliderRow([k, l, min, max, step, def, unit, show]) {
+  const cur = parseFloat(DATA.draft.appearance.all?.[k] ?? def);
+  return `<label class="slider"><span class="row"><span class="grow small">${l}</span><b class="tiny" data-out="${k}">${show(cur)}</b></span>
+    <input type="range" data-slider="${k}" data-unit="${unit}" min="${min}" max="${max}" step="${step}" value="${cur}"></label>`;
+}
+function imgRow(k, l, def) {
+  const A = DATA.draft.appearance, url = A.images?.[k] || '', sc = IMAGES.some(x => x[0] === k && x[3]);
+  const s = parseFloat(A.all?.['--s-' + k] ?? 1), o = parseFloat(A.all?.['--o-' + k] ?? 1);
+  return `<div class="img-row glass-light pad" data-imgrow="${k}"><div class="row"><img src="${esc(url || def)}" alt="" class="px" style="height:44px;width:auto;max-width:64px;object-fit:contain">
+      <span class="grow small">${esc(l)}${url ? ' <i class="tiny">(مستبدلة)</i>' : ''}</span>
+      <label class="btn secondary sm file">استبدال<input type="file" data-imgfile="${k}" accept="image/png,image/webp,image/jpeg" hidden></label>
+      ${url ? `<button class="btn ghost sm" data-act="imgReset" data-v="${k}">الأصلية</button>` : ''}</div>
+    ${sc ? `<label class="slider"><span class="row"><span class="grow tiny">الحجم</span><b class="tiny" data-out="--s-${k}">${Math.round(s * 100)}٪</b></span><input type="range" data-slider="--s-${k}" data-unit="" min="0.5" max="1.6" step="0.05" value="${s}"></label>
+      <label class="slider"><span class="row"><span class="grow tiny">الشفافية</span><b class="tiny" data-out="--o-${k}">${Math.round(o * 100)}٪</b></span><input type="range" data-slider="--o-${k}" data-unit="" min="0.2" max="1" step="0.05" value="${o}"></label>` : ''}</div>`;
+}
+// every change: refresh the preview and remember it for «تراجع» (one step per pause in typing/dragging)
+function changed() {
+  pushPreview();
+  clearTimeout(EDITOR.histT);
+  EDITOR.histT = setTimeout(() => { const s = JSON.stringify(DATA.draft); if (s !== EDITOR.hist.at(-1)) { EDITOR.hist.push(s); if (EDITOR.hist.length > 60) EDITOR.hist.shift(); } const u = $('edUndo'); if (u) u.disabled = EDITOR.hist.length < 2; }, 450);
+}
 function pushPreview() {
   const f = $('pv'); if (!f?.contentWindow) return;
   const scr = EDITOR.screen || 'dima';
   f.contentWindow.postMessage({ type: 'dima-content', content: DATA.draft.content }, location.origin);
   f.contentWindow.postMessage({ type: 'dima-appearance', appearance: DATA.draft.appearance }, location.origin);
+  f.contentWindow.postMessage({ type: 'dima-plain', on: !!EDITOR.plain }, location.origin);
   f.contentWindow.postMessage({ type: 'dima-view', sec: scr === 'mishkah' ? 'mishkah' : 'dima', profile: scr === 'profile', auth: scr === 'auth', theme: EDITOR.theme, view: 'home' }, location.origin);
 }
 function editField(key, value) {
   EDITOR.key = key;
-  if (key === '__quote') { $('edField').innerHTML = `<p class="small">الاقتباس يأتي من مكتبة الاقتباسات.</p><button class="btn sm" data-act="goQuotes">فتح مكتبة الاقتباسات</button>`; return; }
+  if (key === '__quote') { $('edField').innerHTML = `<p class="small">الاقتباس يأتي من مكتبة الاقتباسات (ويمكن تغيير اقتباس اليوم فورًا من هناك).</p><button class="btn sm" data-act="goQuotes">فتح مكتبة الاقتباسات</button>`; return; }
+  if (key.startsWith('__img:')) {
+    const k = key.slice(6), im = IMAGES.find(x => x[0] === k);
+    $('edField').innerHTML = im ? imgRow(k, im[1], im[2]) : '<p class="small muted">صورة غير معروفة.</p>';
+    $('imgList')?.querySelector(`[data-imgrow="${k}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return;
+  }
   const def = TEXTS[key] ?? '', cur = DATA.draft.content[key] ?? def;
   $('edField').innerHTML = `<div class="tiny faint" dir="ltr">${esc(key)}</div><textarea class="input" id="edText" rows="3" maxlength="400">${esc(cur)}</textarea>
     ${/\{\w+\}/.test(def) ? `<p class="tiny muted">احتفظي بالكلمات بين القوسين { } كما هي: ${esc((def.match(/\{\w+\}/g) || []).join(' '))}</p>` : ''}
-    <p class="tiny muted">الأصلي: ${esc(def)}</p><button class="btn ghost sm" data-act="resetText">إرجاع النص الأصلي</button>`;
-  $('edText').addEventListener('input', e => { DATA.draft.content[key] = e.target.value; pushPreview(); });
+    ${key === 'announce' ? '<p class="tiny muted">إعلان يظهر أعلى صفحة مشكاه. اتركيه فارغًا لإخفائه.</p>' : ''}
+    <p class="tiny muted">الأصلي: ${esc(def || '(فارغ)')}</p><button class="btn ghost sm" data-act="resetText">إرجاع النص الأصلي</button>`;
+  $('edText').addEventListener('input', e => { DATA.draft.content[key] = e.target.value; changed(); });
   $('edText').focus();
 }
 async function loadVersions() {
@@ -464,9 +521,23 @@ document.addEventListener('submit', async ev => {
     try { await rpc('admin_save_quote', { p }); toast('حُفظ الاقتباس'); showTab(TAB); } catch (e) { toast(/scheduled_date/.test(e.message) || /duplicate/.test(e.message) ? 'يوجد اقتباس آخر مجدول لهذا اليوم' : errMsg(e), true); }
   }
 });
-document.addEventListener('change', ev => {
+document.addEventListener('change', async ev => {
+  const im = ev.target.dataset?.imgfile;
+  if (im) {
+    const f = ev.target.files[0]; if (!f) return;
+    try { const u = await upload(f, 'images'); const A = DATA.draft.appearance; A.images ||= {}; A.images[im] = u; changed(); drawLook($('main')); toast('رُفعت الصورة — تظهر في المعاينة، احفظي أو انشري'); } catch (e) { toast(errMsg(e), true); }
+    return;
+  }
   const k = ev.target.dataset?.token; if (!k) return;
-  const a = DATA.draft.appearance; a[EDITOR.theme] ||= {}; a[EDITOR.theme][k] = ev.target.value; pushPreview();
+  const a = DATA.draft.appearance; a[EDITOR.theme] ||= {}; a[EDITOR.theme][k] = ev.target.value; changed();
+});
+document.addEventListener('input', ev => {
+  const k = ev.target.dataset?.slider; if (!k) return;
+  const A = DATA.draft.appearance; A.all ||= {}; A.all[k] = ev.target.value + (ev.target.dataset.unit || '');
+  const sl = SLIDERS.find(x => x[0] === k), v = parseFloat(ev.target.value);
+  document.querySelectorAll(`[data-out="${k}"]`).forEach(o => o.textContent = sl ? sl[7](v) : Math.round(v * 100) + '٪');
+  document.querySelectorAll(`[data-slider="${k}"]`).forEach(o => { if (o !== ev.target) o.value = ev.target.value; });
+  changed();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 document.addEventListener('click', async e => {
@@ -498,6 +569,15 @@ document.addEventListener('click', async e => {
       for (const l of lines) { const [text, author] = l.split('|').map(s => s.trim()); await rpc('admin_save_quote', { p: { text, author: author || '', show_author: true, enabled: true } }); }
       showTab(TAB); toast(`أُضيف ${num(lines.length)} اقتباس`);
     });
+    case 'qToday': if (!confirm('جعل هذا الاقتباس اقتباس اليوم فورًا؟ يبقى ثابتًا حتى نهاية اليوم. (إن كان اقتباس آخر مجدولًا لليوم يُلغى جدوله ويبقى في المكتبة)')) return;
+      return go(async () => { await rpc('admin_quote_today', { p_id: +v }); showTab(TAB); }, 'صار اقتباس اليوم — يظهر للمشاركات عند التحديث التالي');
+    case 'schedPrev': return go(async () => {
+      const sec = b.dataset.sec, from = $('spFrom').value, n = +$('spDays').value || 14;
+      const days = await rpc('admin_schedule_preview', { p_section: sec, p_from: from, p_days: n });
+      $('spOut').innerHTML = days.length ? `<div class="stack" style="margin-top:10px">${days.map(d => `<div class="glass-light pad"><b>${esc(fmtD(d.day))}</b>
+        <ul class="small" style="margin:6px 0 0;padding-inline-start:18px">${d.tasks.map(x => `<li>${esc(x.title)} <span class="tiny muted">· ${esc(KIND[x.kind].split(' (')[0])}${sec === 'mishkah' ? ' · ' + num(x.points) + '/' + num(x.late_points) + ' نقطة' : x.optional ? ' · اختيارية' : ''}${x.kind !== 'daily' ? ' · حتى ' + esc(fmtDT(x.closes)) : ''}</span></li>`).join('')}</ul></div>`).join('')}</div>`
+        : '<p class="small muted" style="margin-top:8px">لا توجد مهام مجدولة في هذه الفترة.</p>';
+    });
     case 'qPreview': return go(async () => {
       const d = $('qpDay').value; if (!d) return;
       const q = await rpc('admin_quote_preview', { p_day: d });
@@ -523,18 +603,26 @@ document.addEventListener('click', async e => {
     case 'maint': return go(async () => { await rpc('admin_set_config', { p: { maintenance: v === '1' } }); showTab(TAB); }, 'تم');
     // visual editor
     case 'edScreen': EDITOR.screen = v; b.parentElement.dataset.i = ['dima', 'mishkah', 'profile', 'auth'].indexOf(v); b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); return pushPreview();
-    case 'edWidth': EDITOR.width = +v; return VIEWS.look($('main'));
-    case 'edTheme': EDITOR.theme = v; return VIEWS.look($('main')).then(() => {});
-    case 'resetText': delete DATA.draft.content[EDITOR.key]; editField(EDITOR.key); return pushPreview();
-    case 'resetTokens': delete DATA.draft.appearance[EDITOR.theme]; return VIEWS.look($('main'));
-    case 'clearFont': delete DATA.draft.appearance.fontUrl; delete DATA.draft.appearance.fontName; pushPreview(); return toast('أُزيل الخط من المسودة');
+    case 'edWidth': EDITOR.width = +v; return drawLook($('main'));
+    case 'edTheme': EDITOR.theme = v; return drawLook($('main'));
+    case 'resetText': delete DATA.draft.content[EDITOR.key]; editField(EDITOR.key); return changed();
+    case 'resetTokens': delete DATA.draft.appearance[EDITOR.theme]; changed(); return drawLook($('main'));
+    case 'resetAll': { const al = DATA.draft.appearance.all || {}; SLIDERS.forEach(([k]) => delete al[k]); changed(); return drawLook($('main')); }
+    case 'imgReset': { const A = DATA.draft.appearance; if (A.images) delete A.images[v]; if (A.all) { delete A.all['--s-' + v]; delete A.all['--o-' + v]; } changed(); return drawLook($('main')); }
+    case 'edUndo': if (EDITOR.hist.length < 2) return; clearTimeout(EDITOR.histT); EDITOR.hist.pop(); DATA.draft = JSON.parse(EDITOR.hist.at(-1)); drawLook($('main')); return toast('تم التراجع');
+    case 'discardDraft': if (!confirm('تجاهل كل تعديلات المسودة والعودة إلى ما هو منشور حاليًا؟')) return;
+      return go(async () => { const s = DATA.site; DATA.draft = { content: { ...(s.content?.published || {}) }, appearance: JSON.parse(JSON.stringify(s.appearance?.published || {})) };
+        await rpc('admin_save_site', { p_key: 'content', p_draft: DATA.draft.content }); await rpc('admin_save_site', { p_key: 'appearance', p_draft: DATA.draft.appearance }); changed(); drawLook($('main')); }, 'عادت المسودة إلى المنشور');
+    case 'resetOriginal': if (!confirm('وضع التصميم والنصوص الأصلية المعتمدة في المسودة؟ لن يتغير شيء عند المشاركات حتى تضغطي «نشر»، ويمكن التراجع.')) return;
+      DATA.draft = { content: {}, appearance: {} }; changed(); drawLook($('main')); return toast('التصميم الأصلي في المسودة — انشري لاعتماده');
+    case 'clearFont': delete DATA.draft.appearance.fontUrl; delete DATA.draft.appearance.fontName; changed(); return toast('أُزيل الخط من المسودة');
     case 'goQuotes': TAB = 'dima'; SUB.dima = 'quotes'; return showTab('dima');
     case 'saveDraft': return go(async () => { await rpc('admin_save_site', { p_key: 'content', p_draft: DATA.draft.content }); await rpc('admin_save_site', { p_key: 'appearance', p_draft: DATA.draft.appearance }); }, 'حُفظت المسودة');
     case 'publish': {
       if (!confirm('نشر المسودة لكل المشاركات الآن؟')) return;
       return go(async () => {
         await rpc('admin_save_site', { p_key: 'content', p_draft: DATA.draft.content }); await rpc('admin_save_site', { p_key: 'appearance', p_draft: DATA.draft.appearance });
-        await rpc('admin_publish_site', { p_note: '' }); loadVersions();
+        await rpc('admin_publish_site', { p_note: '' }); DATA.site = await rpc('admin_site'); drawLook($('main'));
       }, 'نُشر — يظهر للمشاركات خلال دقائق');
     }
     case 'restoreV': if (!confirm('وضع هذا الإصدار في المسودة؟ (لن يُنشر حتى تضغطي «نشر»)')) return;

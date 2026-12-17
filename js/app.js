@@ -10,6 +10,7 @@
 
 // ── texts (the controller can override any key from the visual editor; published via site_config.content) ──
 const TXT = {
+  announce: '',   // competition announcement shown at the top of مشكاه (empty = hidden)
   small: 'جدول', big: 'ديمة', appName: 'ديمة', tagline: 'فاستبقوا الخيرات',
   login: 'دخول', signup: 'حساب جديد', username: 'اسم المستخدم', password: 'كلمة المرور', password2: 'أعيدي كتابة كلمة المرور',
   invite: 'رمز الدعوة', loginBtn: 'ادخلي', signupBtn: 'أنشئي حسابك', regClosed: 'التسجيل مغلق حاليًا.',
@@ -89,7 +90,12 @@ let QUEUE = {}; const BUSY = new Set();
 const content = () => EDIT_CONTENT || CFG?.site?.content || {};
 const t = (k, v) => { let s = content()[k] ?? TXT[k] ?? k; if (v) s = s.replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m); return s; };
 // visible text: editable in the controller's visual editor
-const T = (k, v) => EDIT ? `<span data-t="${k}">${esc(t(k, v))}</span>` : esc(t(k, v));
+const T = (k, v) => EDIT ? `<span data-t="${k}">${esc(t(k, v)) || '…'}</span>` : esc(t(k, v));
+// decorative images: the controller may replace them (only files from this project's storage are accepted)
+let IMGS = {};
+const IMG_OK = u => typeof u === 'string' && /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/site-assets\/[A-Za-z0-9/_.-]+$/.test(u);
+const IM = (k, def) => IMG_OK(IMGS[k]) ? IMGS[k] : def;
+const imgAttr = k => EDIT ? ` data-img="${k}"` : '';
 
 const ICON = {
   check: '<path d="M5 12.5 10 17 19 7"/>', lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
@@ -187,10 +193,11 @@ const qCount = () => Object.keys(QUEUE).length;
 // appearance tokens published by the controller (only safe CSS values reach here; the database checks them too)
 function applyAppearance(a) {
   let st = document.getElementById('appearance'); if (!st) { st = document.createElement('style'); st.id = 'appearance'; document.head.appendChild(st); }
-  if (!a || typeof a !== 'object') { st.textContent = ''; return; }
+  if (!a || typeof a !== 'object') { st.textContent = ''; IMGS = {}; return; }
   const ok = (k, v) => /^--[a-z0-9-]{1,40}$/.test(k) && /^[#(),.%0-9a-zA-Z \-]{1,300}$/.test(v) && !/(url|expression|image|var)\s*\(/i.test(v);
   const block = (sel, o) => o && typeof o === 'object' ? `${sel}{${Object.entries(o).filter(([k, v]) => ok(k, String(v))).map(([k, v]) => `${k}:${v}`).join(';')}}` : '';
-  let css = block(':root[data-theme="day"]', a.day) + block(':root[data-theme="night"]', a.night);
+  IMGS = a.images && typeof a.images === 'object' ? a.images : {};
+  let css = block(':root', a.all) + block(':root[data-theme="day"]', a.day) + block(':root[data-theme="night"]', a.night);
   if (a.fontUrl && /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/site-assets\/[A-Za-z0-9/_.-]+$/.test(a.fontUrl)) {
     css += `@font-face{font-family:"DimaCustom";src:url("${a.fontUrl}");font-display:swap}:root{--font-ui:"DimaCustom","Readex Pro",system-ui,sans-serif}`;
   }
@@ -282,7 +289,8 @@ function renderOnboarding() {
     <button class="btn block" style="margin-top:18px" data-act="onbDone" ${sel ? '' : 'disabled'}>${T('start')}</button><div id="onbErr"></div></div></div>`;
 }
 function showErr(id, e) { const el = document.getElementById(id); if (el) el.innerHTML = `<div class="note err">${esc(typeof e === 'string' ? e : errMsg(e))}</div>`; else toast(errMsg(e)); }
-const AVS = () => (CFG?.avatars || []).map(a => ({ id: a[0], url: a[1], enabled: a[2] }));
+const avKey = id => 'av-' + String(id).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 27);
+const AVS = () => (CFG?.avatars || []).map(a => ({ id: a[0], url: IM(avKey(a[0]), a[1]), enabled: a[2] }));
 const avUrl = id => AVS().find(a => a.id === id)?.url || 'avatars/runner-grey.webp';
 function avatarGrid(sel) {
   return `<div class="avatars" role="radiogroup">${AVS().filter(a => a.enabled || a.id === sel).map(a =>
@@ -394,7 +402,7 @@ function hero() {
         <span class="lbl">${T('todayCard')}</span>
         <span class="sub num">${d.all ? esc(t('doneOf', { n: num(d.dn), m: num(d.all) })) : esc(t('noTasks'))}</span>
         <span class="sub2 num">${d.all ? (d.left ? esc(t('leftN', { n: num(d.left) })) : esc(t('allDoneToday'))) : ''}</span>${dots(1)}</span>
-      <span class="scard c1 glass" data-bump="streak" data-pos="${card ? 'back' : 'front'}"><img class="px orange" src="img/orange.webp" alt="">
+      <span class="scard c1 glass" data-bump="streak" data-pos="${card ? 'back' : 'front'}"><img class="px orange" src="${esc(IM('orange', 'img/orange.webp'))}"${imgAttr('orange')} alt="">
         <span class="lbl">${T('streak')}</span>
         <span class="val num">${st.cur ? esc(daysAr(st.cur)) : '0'}</span>${st.cur ? '' : `<span class="sub">${T('streakStart')}</span>`}${dots(0)}</span>
     </button></div></div>`;
@@ -516,8 +524,9 @@ function historyHtml() {
 function viewMishkah() {
   if (!S.me.joined) return mishkahJoin();
   const M = S.mishkah, me = myRank(), n = now();
-  let h = `<section class="m-hero"><div class="m-stat glass"><img class="px m-ico" src="img/px-star.webp" alt=""><b class="num" data-count="pts">${num(M.points)}</b><span>${T('myPoints')}</span></div>
-    <div class="m-stat glass"><img class="px m-ico" src="img/px-medal.webp" alt=""><b class="num">${me ? '#' + num(me) : '—'}</b><span>${T('rank')}</span></div>${partnerCard()}</section>`;
+  let h = `<section class="m-hero"><div class="m-stat glass"><img class="px m-ico star" src="${esc(IM('star', 'img/px-star.webp'))}"${imgAttr('star')} alt=""><b class="num" data-count="pts">${num(M.points)}</b><span>${T('myPoints')}</span></div>
+    <div class="m-stat glass"><img class="px m-ico medal" src="${esc(IM('medal', 'img/px-medal.webp'))}"${imgAttr('medal')} alt=""><b class="num">${me ? '#' + num(me) : '—'}</b><span>${T('rank')}</span></div>${partnerCard()}</section>`;
+  if (t('announce') || EDIT) h += `<div class="banner glass-light announce${t('announce') ? '' : ' ann-empty'}">${T('announce')}</div>`;
   if (S.state === 'pre') {
     h += `<section class="glass pad center"><h2>${T('preTitle')}</h2><div class="pre-count" data-cd-big="${dayStartMs(CFG.game.start)}">${bigCountdown(dayStartMs(CFG.game.start) - now())}</div>
       <p class="small muted" style="margin:12px 0 0">${T('preNote')}</p></section>`;
@@ -743,7 +752,7 @@ async function flushOne(key) {
   if (dima) {
     const st = S.dima.streak; st.cur = data.streak; st.longest = data.longest; st.success = data.success;
     S.dima.stats = data.stats; if (data.week) WEEKS[data.week.start] = data.week;
-    if (data.changed && data.streak > data.streakBefore) celebrate({ img: 'img/orange.webp', big: streakPhrase(data.streak), msg: streakMessage(data.streak) });
+    if (data.changed && data.streak > data.streakBefore) celebrate({ img: IM('orange', 'img/orange.webp'), big: streakPhrase(data.streak), msg: streakMessage(data.streak) });
     render();
     if (data.streak !== data.streakBefore) bump('streak');
     bump('today');
@@ -818,8 +827,11 @@ document.addEventListener('click', onClick);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 async function onClick(e) {
   if (EDIT) {   // visual editor: clicking a text opens it in the controller
+    const plain = document.body.classList.contains('plain');
+    const ie = e.target.closest('[data-img]');
+    if (ie && !plain) { e.preventDefault(); e.stopPropagation(); parent.postMessage({ type: 'dima-edit', key: '__img:' + ie.dataset.img }, location.origin); return; }
     const te = e.target.closest('[data-t]'), qe = e.target.closest('[data-q]');
-    if (te || qe) { e.preventDefault(); e.stopPropagation(); parent.postMessage({ type: 'dima-edit', key: te ? te.dataset.t : '__quote', value: te ? t(te.dataset.t) : S.dima.quote?.text }, location.origin); return; }
+    if ((te || qe) && !plain) { e.preventDefault(); e.stopPropagation(); parent.postMessage({ type: 'dima-edit', key: te ? te.dataset.t : '__quote', value: te ? t(te.dataset.t) : S.dima.quote?.text }, location.origin); return; }
   }
   if (e.target.id === 'sheet') return closeSheet();
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
@@ -901,6 +913,7 @@ async function startEditPreview(session) {
     const m = ev.data || {};
     if (m.type === 'dima-content') { EDIT_CONTENT = m.content || {}; }
     if (m.type === 'dima-appearance') applyAppearance(m.appearance);
+    if (m.type === 'dima-plain') { document.body.classList.toggle('plain', !!m.on); return; }
     if (m.type === 'dima-view') { if (m.sec) SEC = m.sec; if (m.view) UI.dima.view = m.view; PROFILE = !!m.profile; if (m.theme) document.documentElement.dataset.theme = m.theme; if (m.quote) S.dima.quote = m.quote; }
     if (m.auth) { S.__auth = true; renderAuth(); return; }
     render();
