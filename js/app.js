@@ -75,7 +75,11 @@ const app = document.getElementById('app');
 const PARAMS = new URLSearchParams(location.search);
 const EDIT = PARAMS.has('edit') && window.parent !== window;   // visual editor preview inside the controller
 if (!CONF.url || !window.supabase) { app.innerHTML = '<div class="loading">' + TXT.loadFail + '</div>'; return; }
-const sb = window.supabase.createClient(CONF.url, CONF.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'dima-auth' } });
+// the live site and /preview/ share one browser storage (same domain): keep their logins apart, and drop the old shared key
+const AUTH_KEY = CONF.env === 'test' ? 'dima-test-auth' : 'dima-live-auth';
+try { localStorage.removeItem('dima-auth'); } catch {}
+const BAD_TOKEN = e => /suitable key|wrong key type|bad_jwt|invalid jwt|jwt expired|JWSError|invalid claim/i.test((e && (e.message || e.code)) || '');
+const sb = window.supabase.createClient(CONF.url, CONF.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: AUTH_KEY } });
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NF = new Intl.NumberFormat('en-US');   // all numbers in English digits
@@ -205,19 +209,23 @@ function applyAppearance(a) {
 }
 
 // ── boot ──
-async function boot() {
+async function boot(retried) {
   try {
     await loadConfig();
     const { data: { session } } = await sb.auth.getSession();
     if (EDIT) return startEditPreview(session);
     if (!session) return renderAuth();
     await enter();
-  } catch (e) { renderFail(e); }
+  } catch (e) {
+    // a stale login (e.g. from another copy of the site) must never lock the page: forget it and start again
+    if (BAD_TOKEN(e) && !retried) { await sb.auth.signOut({ scope: 'local' }).catch(() => {}); try { localStorage.removeItem(AUTH_KEY); } catch {} return boot(true); }
+    renderFail(e);
+  }
 }
 async function enter() {
   try { await loadState(); }
   catch (e) {
-    if (/no_profile|account_disabled|JWT|jwt/.test(e.message || '')) { await sb.auth.signOut(); renderAuth(/account_disabled/.test(e.message) ? errMsg(e) : ''); return; }
+    if (/no_profile|account_disabled|JWT|jwt/.test(e.message || '') || BAD_TOKEN(e)) { await sb.auth.signOut({ scope: 'local' }).catch(() => {}); renderAuth(/account_disabled/.test(e.message) ? errMsg(e) : ''); return; }
     throw e;
   }
   if (S.me.role === 'admin') return renderAdmin();

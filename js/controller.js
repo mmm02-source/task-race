@@ -10,7 +10,11 @@
 const CONF = window.RACE_CONFIG || {};
 const root = document.getElementById('ctl');
 if (!CONF.url || !window.supabase) { root.innerHTML = '<div class="loading">تعذّر الاتصال.</div>'; return; }
-const sb = window.supabase.createClient(CONF.url, CONF.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'dima-auth' } });
+// the live site and /preview/ share one browser storage (same domain): keep their logins apart, and drop the old shared key
+const AUTH_KEY = CONF.env === 'test' ? 'dima-test-auth' : 'dima-live-auth';
+try { localStorage.removeItem('dima-auth'); } catch {}
+const BAD_TOKEN = e => /suitable key|wrong key type|bad_jwt|invalid jwt|jwt expired|JWSError|invalid claim/i.test((e && (e.message || e.code)) || '');
+const sb = window.supabase.createClient(CONF.url, CONF.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: AUTH_KEY } });
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NF = new Intl.NumberFormat('en-US'), num = n => NF.format(n ?? 0);
@@ -46,8 +50,12 @@ const fmtDT = iso => iso ? new Intl.DateTimeFormat('ar-EG-u-nu-latn', { dateStyl
 const fmtD = d => d ? new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(d + 'T12:00:00Z')) : '—';
 
 // ── sign in + two-factor ──
-async function boot() {
-  try { CFG = await rpc('public_config'); } catch (e) { root.innerHTML = `<div class="loading">${esc(errMsg(e))}</div>`; return; }
+async function boot(retried) {
+  try { CFG = await rpc('public_config'); } catch (e) {
+    // a stale login (e.g. from another copy of the site) must never lock the page: forget it and start again
+    if (BAD_TOKEN(e) && !retried) { await sb.auth.signOut({ scope: 'local' }).catch(() => {}); try { localStorage.removeItem(AUTH_KEY); } catch {} return boot(true); }
+    root.innerHTML = `<div class="loading">${esc(errMsg(e))}</div>`; return;
+  }
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return renderLogin();
   await afterLogin();
