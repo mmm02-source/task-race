@@ -170,7 +170,7 @@ async function loadState() {
   S = await rpc('my_state'); lastStateAt = Date.now(); SKEW = S.now - Date.now();
   if (S.me.role === 'admin') return;
   QUEUE = JSON.parse(localStorage.getItem('dima-q2-' + S.me.id) || '{}');
-  DT = (S.dima.tasks || []).map(dRow); MT = (S.mishkah.tasks || []).map(mRow);
+  DT = (S.dima.tasks || []).map(dRow).filter(x => x.kind !== 'weekly'); MT = (S.mishkah.tasks || []).map(mRow);   // ديمة has no weekly challenge any more
   for (const [list, p] of [[DT, 'd'], [MT, 'm']]) for (const tk of list) {
     const k = p + tk.id; if (!(k in QUEUE)) continue;
     if (QUEUE[k] === tk.done) delete QUEUE[k]; else { tk.done = QUEUE[k]; tk.unsaved = true; }
@@ -438,22 +438,18 @@ function dimaTasks() {
   if (isToday) {
     const pend = DT.filter(x => x.kind === 'daily' && x.date < td && n < x.closes && n >= x.opens);
     const daily = DT.filter(x => x.kind === 'daily' && x.date === td);
-    const weekly = DT.filter(x => x.kind === 'weekly' && n >= x.opens && n < x.closes);
     const bonus = DT.filter(x => x.kind === 'bonus' && n >= x.opens && n < x.closes);
     main = daily.filter(x => !x.optional);
     const pc = pend.length ? Math.min(...pend.map(x => x.closes)) : 0;
     h += group(T('pendingTitle'), 'pending', pend, dRowHtml, `<span class="end">${T('pendingCloses')} <span class="countdown" data-cd="${pc}">${fmtLeft(pc - n)}</span></span>`);
     h += group(T('todayHabits'), 'daily', daily, dRowHtml);
-    h += group(T('weeklyTitle'), 'weekly', weekly, dRowHtml);
     h += group(T('bonus'), 'bonus', bonus, dRowHtml, `<span class="tag">${T('optional')}</span>`);
   } else {
     const daily = DT.filter(x => x.kind === 'daily' && x.date === sel);
-    const weekly = DT.filter(x => x.kind === 'weekly' && x.date <= sel && sel < addDays(x.date, 7));
     const bonus = DT.filter(x => x.kind === 'bonus' && x.date === sel);
     main = daily.filter(x => !x.optional);
-    const editable = [...daily, ...weekly].some(x => n < x.closes);
+    const editable = daily.some(x => n < x.closes);
     h += group(T('todayHabits'), 'daily', daily, dRowHtml, editable ? '' : `<span class="end">${T('readOnly')}</span>`);
-    h += group(T('weeklyTitle'), 'weekly', weekly, dRowHtml);
     h += group(T('bonus'), 'bonus', bonus, dRowHtml, `<span class="tag">${T('optional')}</span>`);
   }
   const dn = main.filter(x => x.done).length;
@@ -504,7 +500,7 @@ function viewStats() {
 // past days, newest first: every released personal task of that day and whether it was done
 function historyHtml() {
   const td = today(), days = {};
-  for (const x of DT) if (x.date <= td && (x.kind === 'daily' || x.kind === 'weekly')) (days[x.date] ||= []).push(x);
+  for (const x of DT) if (x.date <= td && x.kind === 'daily') (days[x.date] ||= []).push(x);
   const keys = Object.keys(days).sort().reverse();
   return `<section class="glass-light pad"><h2>${T('historyTitle')}</h2>${keys.length ? `<div class="history">${keys.map(k => {
     const l = days[k].sort(sortT), req = l.filter(x => x.kind === 'daily' && !x.optional), dn = req.filter(x => x.done).length;
@@ -889,13 +885,12 @@ async function startEditPreview(session) {
   S = { now: now(), today: td, state: 'active', v: 1,
     me: { id: 'me', username: 'sample', name: 'نورة', avatar: AVS()[0]?.id, role: 'player', onboarded: true, mode: 'pair', joined: true },
     dima: { quote: { text: 'فَاسْتَبِقُوا الْخَيْرَاتِ', author: 'البقرة 148' }, streak: { cur: 4, longest: 6, success: 9, failed: 1, pending: 1 },
-      stats: { done: 23, required: 28, requiredDone: 23, editable: 3, habits: [{ title: 'ورد الصباح', kind: 'daily', released: 12, done: 11, editable: 2 }, { title: 'تحدي الأسبوع', kind: 'weekly', released: 2, done: 1, editable: 1 }] },
+      stats: { done: 23, required: 28, requiredDone: 23, editable: 3, habits: [{ title: 'ورد الصباح', kind: 'daily', released: 12, done: 11, editable: 2 }] },
       achievements: [{ id: 1, name: 'برتقالة', image: 'achievements/orange.webp', unlockedAt: new Date().toISOString(), condition: 'streak', threshold: 3 }, { id: 2, name: 'أسبوع كامل', condition: 'perfect_week', threshold: 1 }],
       week: { start: d(0, -3), hasPrev: true, hasNext: false, days: [-3, -2, -1, 0, 1, 2, 3].map(k => ({ date: d(0, k), status: k < -1 ? 'done' : k === -1 ? 'partial' : k === 0 ? 'pending' : 'upcoming', done: 1, total: 2 })) } },
     mishkah: { points: 40, pair: { id: 'p', status: 'confirmed', members: [{ id: 'me', name: 'نورة', avatar: AVS()[0]?.id, points: 40, today: 1 }, { id: 'x', name: 'سارة', avatar: AVS()[1]?.id, points: 30, today: 0 }] } } };
   DT = [[1, 'daily', d(0, -1), ms(d(0, -1)), ms(d(0, 1)), 'ورد الصباح', '', null, 1, false], [2, 'daily', td, ms(td), ms(d(0, 2)), 'ورد الصباح', 'خمس دقائق بعد الفجر', null, 1, true],
-        [3, 'daily', td, ms(td), ms(d(0, 2)), 'ذكر المساء', '', null, 2, false], [4, 'weekly', d(0, -3), ms(d(0, -3)), ms(d(0, 4)), 'تحدي الأسبوع', '', null, 1, false],
-        [5, 'bonus', td, ms(td), ms(d(0, 3)), 'مهمة إضافية', '', null, 1, false]].map(dRow);
+        [3, 'daily', td, ms(td), ms(d(0, 2)), 'ذكر المساء', '', null, 2, false], [5, 'bonus', td, ms(td), ms(d(0, 3)), 'مهمة إضافية', '', null, 1, false]].map(dRow);
   MT = [[9, 'weekly', d(0, -2), ms(d(0, -2)), ms(d(0, 5)), 'حفظ سورة الملك ١–٥', '', null, 1, true, 10, 5, 10], [10, 'weekly', d(0, -2), ms(d(0, -2)), ms(d(0, 5)), 'حفظ سورة الملك ٦–١٠', '', null, 2, false, 10, 5, null],
         [11, 'weekly', d(0, -9), ms(d(0, -9)), ms(d(0, -2)), 'حفظ الدعاء الأول', '', null, 1, false, 10, 5, null]].map(mRow);
   CFG.game.finalClose = ms(d(0, 30));

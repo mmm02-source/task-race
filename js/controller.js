@@ -172,7 +172,7 @@ function tplForm(sec, id) {
     <form id="tf" class="form">
       <label>العنوان<input class="input" name="title" maxlength="120" required value="${esc(t.title || '')}"></label>
       <label>الوصف<textarea class="input" name="description" maxlength="1000" rows="2">${esc(t.description || '')}</textarea></label>
-      <label>التكرار<select class="input" name="kind">${Object.entries(KIND).map(([k, l]) => `<option value="${k}" ${t.kind === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label>التكرار<select class="input" name="kind">${Object.entries(KIND).filter(([k]) => sec === 'mishkah' || k !== 'weekly').map(([k, l]) => `<option value="${k}" ${t.kind === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <div class="grid2 k-dw"><label>تاريخ البداية<input class="input" type="date" name="start_date" value="${esc(t.start_date || '')}"></label>
         <label>تاريخ الانتهاء (اختياري)<input class="input" type="date" name="end_date" value="${esc(t.end_date || '')}"></label></div>
       <div class="grid2 k-b"><label>يُفتح (بتوقيت ${esc(tz())})<input class="input" type="datetime-local" name="opens_at" value="${esc(isoToZoned(t.opens_at))}"></label>

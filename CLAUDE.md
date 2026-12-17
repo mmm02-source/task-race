@@ -20,6 +20,7 @@ PROD only at launch, after the owner approves applying migrations 100–107 to P
 - مشكاه scoring (migration 107): before a task's `closes_at` = `points` (default 10); after it and until `_final_close()` =
   `late_points` (default 5). `comp_completions.awarded` stores what each tick was worth; unticking removes exactly that.
   Memorization tasks: kind `weekly`, start date a Wednesday → open Wed 00:00 Mecca, full points until Tue 23:59.
+- ديمة has no weekly challenge (migration 108: weekly ديمة tasks are ignored by streak/stats and cannot be created; old rows kept).
 - ديمة home: header (title right, profile + theme left) → two squares (quote right; stacked cards left: streak / today's
   progress, `.cards[data-card]`) → week strip → «جدول المتابعة» → link to private statistics (incl. history).
   خزانة الإنجازات was removed from the UI (tables kept; nothing deleted).
