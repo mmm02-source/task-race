@@ -13,8 +13,7 @@ tokens or secret keys into the chat.
 `main` → live site (LIVE project `pwklvegccbcutaypnesd`); `preview` → `/preview/` (TEST project `njkpchddozlrcpujrjkh`).
 Same code on both: `config.js` picks the project by path (`/preview/` or localhost → TEST, otherwise LIVE).
 Work on `dima-v2`, push it to `preview`, test on TEST, then fast-forward `main`. Apply each new migration to TEST first, then LIVE.
-`index.html` + `js/app.js` + `css/app.css` (players), `controller.html` + `js/controller.js` (controllers, TOTP MFA required:
-`is_admin()` needs JWT `aal2`). Live v1 code before launch: git tag `pre-launch-v1`. Pre-launch DB backup: private schema
+`index.html` + `js/app.js` + `css/app.css` (players), `controller.html` + `js/controller.js` (controllers; no MFA since migration 111). Live v1 code before launch: git tag `pre-launch-v1`. Pre-launch DB backup: private schema
 `backup_20261217` on LIVE (not exposed to the API). Migration 110 revoked the old v1 RPCs/table writes (v1 tables and rows kept).
 The pre-launch participant reset (owner-authorized, once) is done: from now on never delete participants or gameplay data.
 - Visual editor (migration 109): appearance JSON = `day`/`night` colour tokens, `all` (theme-free: `--zoom`, `--fw-title`,
@@ -32,8 +31,12 @@ The pre-launch participant reset (owner-authorized, once) is done: from now on n
   خزانة الإنجازات was removed from the UI (tables kept; nothing deleted).
 - Backgrounds are smooth CSS gradients (`--bg-img`, colours taken from the owner's images, no grain);
   pixel icons `img/px-star.webp` (نقاطي) and `img/px-medal.webp` (ترتيبي), `img/orange.webp` (streak).
-- Supabase MFA refuses a verify that comes from a different IP than its challenge (`mfa_ip_address_mismatch`); the
-  cloud test container's proxy sometimes changes IP, so automated controller logins may need a retry.
+- Private controller login (migration 111): a controller's auth e-mail is `c<key>@controller.race.invalid`, key = 32 chars
+  `[a-z2-7]`, and their private link is `controller.html#<key>` + their password. `is_admin()` = role admin, not disabled,
+  and the JWT e-mail has that form, so signing in by name never gives controller access. Without a valid link the page shows
+  «الصفحة غير موجودة» and no login form (`controller_link(key)` check). Keys are never committed. To add a controller or
+  replace a leaked link: generate a new random key, set `auth.users.email` and the `email` in `auth.identities.identity_data`
+  for that admin, delete their `auth.sessions`, then give them the new link privately.
 
 ## Architecture
 

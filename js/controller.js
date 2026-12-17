@@ -2,7 +2,7 @@
    ديمة — controller dashboard (لوحة الإشراف).
    No link to this page exists in the player site. Every action calls an
    admin_* database function that itself checks: role = admin, account
-   active, and a two-factor (aal2) session. Nothing here can read a
+   active, and a secret controller login (see ctlKey). Nothing here can read a
    participant's private ديمة activity: the database offers no such function.
    ════════════════════════════════════════════════════════════════════ */
 (() => {
@@ -50,72 +50,48 @@ const fmtDT = iso => iso ? new Intl.DateTimeFormat('ar-EG-u-nu-latn', { dateStyl
 const fmtD = d => d ? new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(d + 'T12:00:00Z')) : '—';
 
 // ── sign in + two-factor ──
+// The controller login is private: it only exists with the owner's private link (controller.html#<key>).
+// The key is the secret login id of her account (c<key>@controller.race.invalid) — the database accepts
+// controller work only from such accounts (is_admin), so this is real protection, not just a hidden form.
+const KEY_RE = /^[a-z2-7]{32}$/;
+const ctlKey = () => { const h = decodeURIComponent((location.hash || '').slice(1)).trim().toLowerCase(); return KEY_RE.test(h) ? h : null; };
+function renderNotFound() {
+  document.title = 'الصفحة غير موجودة';
+  root.innerHTML = `<div class="auth"><div class="auth-box glass-panel center"><h1>الصفحة غير موجودة</h1>
+    <p class="small muted" style="margin:10px 0 18px">الرابط الذي فتحتِه غير صحيح.</p><a class="btn" href="./">العودة إلى الموقع</a></div></div>`;
+}
 async function boot(retried) {
+  const key = ctlKey();
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session && !(key && await rpc('controller_link', { p_key: key }).catch(() => false))) return renderNotFound();
   try { CFG = await rpc('public_config'); } catch (e) {
     // a stale login (e.g. from another copy of the site) must never lock the page: forget it and start again
     if (BAD_TOKEN(e) && !retried) { await sb.auth.signOut({ scope: 'local' }).catch(() => {}); try { localStorage.removeItem(AUTH_KEY); } catch {} return boot(true); }
     root.innerHTML = `<div class="loading">${esc(errMsg(e))}</div>`; return;
   }
-  const { data: { session } } = await sb.auth.getSession();
   if (!session) return renderLogin();
   await afterLogin();
 }
 function renderLogin(msg = '') {
-  root.innerHTML = `<div class="auth"><div class="auth-box glass-panel"><h1 class="center">لوحة الإشراف</h1><p class="center small muted">للمشرفات فقط</p>
-    <form id="lf"><div class="field"><label class="label" for="lName">اسم المستخدم</label><input class="input" id="lName" autocomplete="username"></div>
-    <div class="field"><label class="label" for="lPw">كلمة المرور</label><input class="input" id="lPw" type="password" autocomplete="current-password"></div>
+  const key = ctlKey(); if (!key) return renderNotFound();
+  root.innerHTML = `<div class="auth"><div class="auth-box glass-panel"><h1 class="center">لوحة الإشراف</h1>
+    <form id="lf"><input type="text" autocomplete="username" value="الإشراف" hidden>
+    <div class="field"><label class="label" for="lPw">كلمة المرور</label><input class="input" id="lPw" type="password" autocomplete="current-password" autofocus></div>
     <button class="btn block" type="submit">دخول</button><div id="lMsg">${msg ? `<div class="note err">${esc(msg)}</div>` : ''}</div></form></div></div>`;
   $('lf').addEventListener('submit', async ev => {
     ev.preventDefault(); const b = ev.target.querySelector('button'); b.disabled = true;
     try {
-      const em = await rpc('login_email', { p_name: $('lName').value.trim() });
-      const { error } = await sb.auth.signInWithPassword({ email: em, password: $('lPw').value }); if (error) throw error;
+      const { error } = await sb.auth.signInWithPassword({ email: 'c' + key + '@controller.race.invalid', password: $('lPw').value });
+      if (error) throw new Error(/invalid/i.test(error.message) ? 'كلمة المرور غير صحيحة.' : error.message);
       await afterLogin();
     } catch (e) { b.disabled = false; $('lMsg').innerHTML = `<div class="note err">${esc(errMsg(e))}</div>`; }
   });
 }
 async function afterLogin() {
-  let st; try { st = await rpc('my_state'); } catch (e) { await sb.auth.signOut(); return renderLogin(errMsg(e)); }
-  if (st.me.role !== 'admin') { await sb.auth.signOut(); return renderLogin('هذا الحساب ليس حساب إشراف.'); }
+  let st; try { st = await rpc('my_state'); } catch (e) { await sb.auth.signOut({ scope: 'local' }); return renderLogin(errMsg(e)); }
+  if (st.me.role !== 'admin') { await sb.auth.signOut({ scope: 'local' }); return renderLogin('هذا الحساب ليس حساب إشراف.'); }
   ME = st.me;
-  const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (aal?.currentLevel === 'aal2') return renderApp();
-  const { data: f } = await sb.auth.mfa.listFactors();
-  const totp = (f?.totp || []).find(x => x.status === 'verified');
-  if (totp) return renderVerify(totp.id);
-  return renderEnroll();
-}
-async function renderEnroll() {
-  // clear any unfinished enrolment first
-  const { data: f } = await sb.auth.mfa.listFactors();
-  for (const x of (f?.all || []).filter(x => x.status !== 'verified')) await sb.auth.mfa.unenroll({ factorId: x.id });
-  const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Dima controller ' + Date.now() });
-  if (error) return renderLogin(errMsg(error));
-  root.innerHTML = `<div class="auth"><div class="auth-box glass-panel"><h1 class="center">تفعيل التحقق بخطوتين</h1>
-    <p class="small muted">لحماية لوحة الإشراف: افتحي تطبيق مصادقة مجانيًا على هاتفك (مثل Google Authenticator أو Microsoft Authenticator)، واختاري «إضافة حساب» ثم امسحي الرمز.</p>
-    <div class="center"><img class="qr" src="${esc(data.totp.qr_code)}" alt="رمز QR"></div>
-    <p class="tiny muted center">أو أدخلي هذا المفتاح يدويًا: <code dir="ltr">${esc(data.totp.secret)}</code></p>
-    <form id="vf"><label class="label" for="code">الرمز المكوّن من 6 أرقام</label><input class="input code-in" id="code" inputmode="numeric" maxlength="6" dir="ltr" autocomplete="one-time-code">
-    <button class="btn block" style="margin-top:12px">تأكيد</button><div id="vMsg"></div></form>
-    <button class="btn ghost sm" data-act="logout" style="margin-top:8px">خروج</button></div></div>`;
-  bindVerify(data.id);
-}
-function renderVerify(factorId) {
-  root.innerHTML = `<div class="auth"><div class="auth-box glass-panel"><h1 class="center">التحقق بخطوتين</h1>
-    <p class="small muted center">أدخلي الرمز الظاهر في تطبيق المصادقة.</p>
-    <form id="vf"><input class="input code-in" id="code" inputmode="numeric" maxlength="6" dir="ltr" autocomplete="one-time-code">
-    <button class="btn block" style="margin-top:12px">تأكيد</button><div id="vMsg"></div></form>
-    <button class="btn ghost sm" data-act="logout" style="margin-top:8px">خروج</button></div></div>`;
-  bindVerify(factorId);
-}
-function bindVerify(factorId) {
-  $('code').focus();
-  $('vf').addEventListener('submit', async ev => {
-    ev.preventDefault(); const b = ev.target.querySelector('button'); b.disabled = true;
-    const { error } = await sb.auth.mfa.challengeAndVerify({ factorId, code: $('code').value.trim() });
-    if (error) { b.disabled = false; $('vMsg').innerHTML = `<div class="note err">الرمز غير صحيح أو انتهت صلاحيته.</div>`; return; }
-    renderApp();
-  });
+  return renderApp();
 }
 
 // ── app shell ──
@@ -554,7 +530,7 @@ document.addEventListener('click', async e => {
   const v = b.dataset.v, act = b.dataset.act;
   const go = async (fn, ok) => { b.disabled = true; try { await fn(); if (ok) toast(ok); } catch (er) { toast(errMsg(er), true); } finally { b.disabled = false; } };
   switch (act) {
-    case 'logout': await sb.auth.signOut(); return renderLogin();
+    case 'logout': await sb.auth.signOut({ scope: 'local' }); return ctlKey() ? renderLogin() : renderNotFound();
     case 'tab': return showTab(v);
     case 'sub': SUB[b.dataset.k] = v; return showTab(TAB);
     case 'closeModal': return closeModal();
