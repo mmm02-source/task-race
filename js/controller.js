@@ -149,22 +149,24 @@ VIEWS.overview = async main => {
 };
 
 // ════════ templates (tasks) — shared by ديمة and مشكاه ════════
+// the next Wednesday (new memorization tasks open every Wednesday 00:00 in the game time zone)
+function nextWed() { const d = new Date(Date.now() + 864e5); while (d.getUTCDay() !== 3) d.setUTCDate(d.getUTCDate() + 1); const s = d.toISOString().slice(0, 10); return s < CFG.game.start ? (() => { const x = new Date(CFG.game.start + 'T12:00:00Z'); while (x.getUTCDay() !== 3) x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); })() : s; }
 const KIND = { daily: 'يومية (تُفتح 48 ساعة)', weekly: 'أسبوعية (7 أيام)', bonus: 'لمرة واحدة بموعد فتح وإغلاق' };
 async function templatesView(main, sec) {
   const list = await rpc('admin_templates', { p_section: sec }); DATA['tpl_' + sec] = list;
   const rows = list.map(t => `<tr class="${t.active ? '' : 'off'}"><td><b>${esc(t.title)}</b>${t.category ? `<div class="tiny muted">${esc(t.category)}</div>` : ''}</td>
     <td>${esc(KIND[t.kind].split(' (')[0])}</td><td class="num">${esc(t.kind === 'bonus' ? fmtDT(t.opens_at) + ' ← ' + fmtDT(t.closes_at) : fmtD(t.start_date) + (t.end_date ? ' – ' + fmtD(t.end_date) : (t.kind === 'daily' ? ' – حتى النهاية' : '')))}</td>
-    ${sec === 'mishkah' ? `<td class="num">${num(t.points)}</td><td class="num">${num(t.completions)}</td>` : `<td>${t.optional || t.kind === 'bonus' ? 'اختيارية' : t.counts_streak ? 'تُحسب في السلسلة' : 'لا تُحسب'}</td>`}
+    ${sec === 'mishkah' ? `<td class="num">${num(t.points)} / ${num(t.late_points ?? 5)}</td><td class="num">${num(t.completions)}</td>` : `<td>${t.optional || t.kind === 'bonus' ? 'اختيارية' : t.counts_streak ? 'تُحسب في السلسلة' : 'لا تُحسب'}</td>`}
     <td class="num">${num(t.released)}/${num(t.instances)}</td><td>${t.active ? 'مفعّلة' : 'متوقفة'}</td>
     <td><button class="btn secondary sm" data-act="editTpl" data-sec="${sec}" data-v="${t.id}">تعديل</button></td></tr>`).join('');
   main.insertAdjacentHTML('beforeend', `<div class="row" style="justify-content:space-between;margin-top:14px"><h2>${sec === 'dima' ? 'المهام والعادات الشخصية' : 'مهام المسابقة'}</h2>
     <button class="btn sm" data-act="editTpl" data-sec="${sec}" data-v="">+ مهمة جديدة</button></div>
-    <p class="small muted">${sec === 'dima' ? 'تُنشأ نسخة خاصة لكل مشاركة. يمكن جدولة عادات متدرجة: عادة أ من الأسبوع الأول، ثم ب من الأسبوع الثاني… وتبقى السابقة مستمرة حتى تاريخ انتهائها.' : 'النقاط تُحسب في مشكاه فقط ولا تؤثر في ديمة.'}</p>
-    <div class="table-wrap glass-light"><table><thead><tr><th>العنوان</th><th>النوع</th><th>المواعيد</th>${sec === 'mishkah' ? '<th>النقاط</th><th>إنجازات</th>' : '<th>السلسلة</th>'}<th>صدرت</th><th>الحالة</th><th></th></tr></thead>
+    <p class="small muted">${sec === 'dima' ? 'تُنشأ نسخة خاصة لكل مشاركة. يمكن جدولة عادات متدرجة: عادة أ من الأسبوع الأول، ثم ب من الأسبوع الثاني… وتبقى السابقة مستمرة حتى تاريخ انتهائها.' : 'النقاط تُحسب في مشكاه فقط ولا تؤثر في ديمة. مهام الحفظ: اختاري «أسبوعية» وتاريخ بداية يوم أربعاء — تُفتح الأربعاء 00:00 بتوقيت مكة، وتُحسب كاملة حتى الثلاثاء 11:59 م، ثم تبقى متاحة بنقاط التأخير حتى الموعد النهائي للمسابقة. تعديل النقاط يغيّر المهام القادمة فقط.'}</p>
+    <div class="table-wrap glass-light"><table><thead><tr><th>العنوان</th><th>النوع</th><th>المواعيد</th>${sec === 'mishkah' ? '<th>النقاط (في الموعد / متأخرة)</th><th>إنجازات</th>' : '<th>السلسلة</th>'}<th>صدرت</th><th>الحالة</th><th></th></tr></thead>
     <tbody>${rows || '<tr><td colspan="8" class="center muted">لا توجد مهام بعد.</td></tr>'}</tbody></table></div>`);
 }
 function tplForm(sec, id) {
-  const t = (DATA['tpl_' + sec] || []).find(x => x.id === +id) || { kind: 'daily', start_date: CFG.game.start, points: 10, active: true, counts_streak: true, optional: false, sort: 0 };
+  const t = (DATA['tpl_' + sec] || []).find(x => x.id === +id) || { kind: sec === 'mishkah' ? 'weekly' : 'daily', start_date: sec === 'mishkah' ? nextWed() : CFG.game.start, end_date: sec === 'mishkah' ? nextWed() : '', points: 10, late_points: 5, active: true, counts_streak: true, optional: false, sort: 0 };
   const released = t.released > 0;
   modal(`<h2>${id ? 'تعديل مهمة' : 'مهمة جديدة'} · ${sec === 'dima' ? 'ديمة' : 'مشكاه'}</h2>
     <form id="tf" class="form">
@@ -175,7 +177,7 @@ function tplForm(sec, id) {
         <label>تاريخ الانتهاء (اختياري)<input class="input" type="date" name="end_date" value="${esc(t.end_date || '')}"></label></div>
       <div class="grid2 k-b"><label>يُفتح (بتوقيت ${esc(tz())})<input class="input" type="datetime-local" name="opens_at" value="${esc(isoToZoned(t.opens_at))}"></label>
         <label>يُغلق<input class="input" type="datetime-local" name="closes_at" value="${esc(isoToZoned(t.closes_at))}"></label></div>
-      <div class="grid2">${sec === 'mishkah' ? `<label>النقاط<input class="input" type="number" name="points" min="1" max="1000" value="${esc(t.points ?? 10)}"></label>` : `<label>التصنيف (اختياري)<input class="input" name="category" maxlength="40" value="${esc(t.category || '')}"></label>`}
+      <div class="grid2">${sec === 'mishkah' ? `<label>النقاط في الموعد<input class="input" type="number" name="points" min="1" max="1000" value="${esc(t.points ?? 10)}"></label><label>النقاط بعد الموعد<input class="input" type="number" name="late_points" min="0" max="1000" value="${esc(t.late_points ?? 5)}"></label>` : `<label>التصنيف (اختياري)<input class="input" name="category" maxlength="40" value="${esc(t.category || '')}"></label>`}
         <label>ترتيب العرض<input class="input" type="number" name="sort" value="${esc(t.sort ?? 0)}"></label></div>
       ${sec === 'dima' ? `<label class="chk"><input type="checkbox" name="counts_streak" ${t.counts_streak ? 'checked' : ''}> تُحسب في سلسلة الاستمرار</label>
         <label class="chk"><input type="checkbox" name="optional" ${t.optional ? 'checked' : ''}> اختيارية (لا تؤثر في السلسلة ولا في يوم مكتمل)</label>` : ''}
@@ -190,7 +192,7 @@ function tplForm(sec, id) {
     const p = { id: id || '', section: sec, kind: f.kind.value, title: f.title.value, description: f.description.value, sort: f.sort.value, active: f.active.checked,
       start_date: f.kind.value === 'bonus' ? (f.opens_at.value || '').slice(0, 10) : f.start_date.value, end_date: f.kind.value === 'bonus' ? '' : f.end_date.value,
       opens_at: f.kind.value === 'bonus' ? zonedToIso(f.opens_at.value) : '', closes_at: f.kind.value === 'bonus' ? zonedToIso(f.closes_at.value) : '' };
-    if (sec === 'mishkah') p.points = f.points.value; else { p.category = f.category.value; p.counts_streak = f.counts_streak.checked; p.optional = f.optional.checked; }
+    if (sec === 'mishkah') { p.points = f.points.value; p.late_points = f.late_points.value; } else { p.category = f.category.value; p.counts_streak = f.counts_streak.checked; p.optional = f.optional.checked; }
     if (!p.start_date) return $('tfMsg').innerHTML = '<div class="note err">حدّدي التاريخ.</div>';
     try { await rpc('admin_save_template', { p }); closeModal(); toast('حُفظت المهمة'); showTab(TAB); } catch (e) { $('tfMsg').innerHTML = `<div class="note err">${esc(errMsg(e))}</div>`; }
   });
@@ -199,8 +201,8 @@ function tplForm(sec, id) {
 // ════════ ديمة management ════════
 VIEWS.dima = async main => {
   SUB.dima ||= 'tasks';
-  main.innerHTML = `<h1>إدارة ديمة</h1><p class="small muted">القسم الشخصي: عادات ومهام خاصة، سلسلة الاستمرار، الإنجازات، رسالة اليوم. لا ترى اللوحة إنجازات أي مشاركة.</p>
-    ${subnav('dima', [['tasks', 'المهام'], ['ach', 'الإنجازات'], ['msgs', 'رسائل الاحتفال'], ['quotes', 'الاقتباسات']])}<div id="sub"></div>`;
+  main.innerHTML = `<h1>إدارة ديمة</h1><p class="small muted">القسم الشخصي: عادات ومهام خاصة، سلسلة الاستمرار، رسالة اليوم. لا ترى اللوحة إنجازات أي مشاركة.</p>
+    ${subnav('dima', [['tasks', 'المهام'], ['msgs', 'رسائل الاحتفال'], ['quotes', 'الاقتباسات']])}<div id="sub"></div>`;
   const s = $('sub');
   if (SUB.dima === 'tasks') return templatesView(s, 'dima');
   if (SUB.dima === 'ach') return achView(s);
@@ -398,6 +400,7 @@ function editField(key, value) {
 }
 async function loadVersions() {
   const v = await rpc('admin_site_versions');
+  if (!$('versions')) return;   // the tab was left before the list arrived
   $('versions').innerHTML = v.length ? `<h3 style="margin-top:12px">الإصدارات المنشورة</h3><div class="stack">${v.slice(0, 10).map(x => `<div class="row small"><span class="grow">${esc(fmtDT(x.at))} · ${esc(x.by || '')}${x.note ? ' · ' + esc(x.note) : ''}</span>
     <button class="btn ghost sm" data-act="restoreV" data-v="${x.id}">استعادة كمسودة</button></div>`).join('')}</div>` : '';
 }

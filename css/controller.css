@@ -60,3 +60,4 @@ details summary { cursor: pointer; font-weight: 600; }
   .ctl-side nav { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; }
   .grid2 { grid-template-columns: 1fr; }
 }
+[hidden] { display: none !important; }

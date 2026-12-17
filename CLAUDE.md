@@ -8,6 +8,26 @@ The owner has **no coding experience**. Do all technical work yourself; when the
 step at a time with the exact link, button and what they will see. Never ask them to paste passwords,
 tokens or secret keys into the chat.
 
+## v3 «جدول ديمة» (branch `dima-v2` → `/preview/`, TEST database only until launch)
+
+The sections below describe live v1 (`main`). v3 is a different app on branch `dima-v2`:
+`index.html` + `js/app.js` + `css/app.css` (players), `controller.html` + `js/controller.js` (controllers, TOTP MFA required:
+`is_admin()` needs JWT `aal2`). `config.js` on this branch points to the **TEST** project `njkpchddozlrcpujrjkh`; switch it back to
+PROD only at launch, after the owner approves applying migrations 100–107 to PROD.
+
+- Two sections, one account: **ديمة** (private habits; `task_completions`; streak, stats, daily quote) and **مشكاه**
+  (competition; `comp_completions`; points, pairs, race). Personal ديمة data is never returned to anyone but its owner.
+- مشكاه scoring (migration 107): before a task's `closes_at` = `points` (default 10); after it and until `_final_close()` =
+  `late_points` (default 5). `comp_completions.awarded` stores what each tick was worth; unticking removes exactly that.
+  Memorization tasks: kind `weekly`, start date a Wednesday → open Wed 00:00 Mecca, full points until Tue 23:59.
+- ديمة home: header (title right, profile + theme left) → two squares (quote right; stacked cards left: streak / today's
+  progress, `.cards[data-card]`) → week strip → «جدول المتابعة» → link to private statistics (incl. history).
+  خزانة الإنجازات was removed from the UI (tables kept; nothing deleted).
+- Backgrounds `img/bg-day.webp` / `img/bg-night.webp` (supplied by the owner), decorative `img/stars.webp`,
+  pixel icons `img/px-star.webp` (نقاطي) and `img/px-medal.webp` (ترتيبي), `img/orange.webp` (streak).
+- Supabase MFA refuses a verify that comes from a different IP than its challenge (`mfa_ip_address_mismatch`); the
+  cloud test container's proxy sometimes changes IP, so automated controller logins may need a retry.
+
 ## Architecture
 
 | Part | Where | Notes |

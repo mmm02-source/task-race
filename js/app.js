@@ -20,13 +20,18 @@ const TXT = {
   hello: 'أهلًا {name}', helloSub: 'خطوة صغيرة كل يوم تصنع أثرًا كبيرًا.', day: 'اليوم {d} من {n}',
   quoteLabel: 'رسالة اليوم', streak: 'سلسلة الاستمرار', streakNone: 'ابدئي سلسلتك اليوم', streakCheer: 'فتح الله عليك!',
   pendingTitle: 'مهام الأمس', pendingCloses: 'تُغلق بعد', todayHabits: 'ميثاق اللقاء', weeklyTitle: 'تحدي الأسبوع', bonus: 'مَعين الآي', optional: 'اختياري',
-  dayTasks: 'مهامّ اليوم', dayProgress: '{n} من {m}', closesIn: 'يُغلق بعد', closed: 'مغلقة', completed: 'منجزة', notDone: 'لم تُنجز',
+  dayTasks: 'جدول المتابعة', todayCard: 'إنجاز اليوم', doneOf: '{n} من {m} مكتملة', leftN: 'متبقية: {n}', allDoneToday: 'أتممتِ مهام اليوم',
+  cardToProgress: 'سلسلة الاستمرار. اضغطي لعرض إنجاز اليوم', cardToStreak: 'إنجاز اليوم. اضغطي للعودة إلى سلسلة الاستمرار', streakStart: 'ابدئي سلسلتك اليوم',
+  historyTitle: 'سجلّ الإنجاز', todayWord: 'اليوم', historyNone: 'لا يوجد سجل بعد.', dayProgress: '{n} من {m}', closesIn: 'يُغلق بعد', closed: 'مغلقة', completed: 'منجزة', notDone: 'لم تُنجز',
   unsaved: 'غير محفوظ', saving: 'جارٍ الحفظ…', noTasks: 'لا توجد مهام لهذا اليوم.', readOnly: 'سجلّ للعرض فقط',
   weekTitle: 'أسبوعك', prevWeek: 'الأسبوع السابق', nextWeek: 'الأسبوع التالي',
   st_done: 'مكتمل', st_partial: 'جزئي', st_pending: 'بانتظارك', st_missed: 'فات', st_upcoming: 'قادم', st_none: '—',
   statsTitle: 'إحصاءاتي', statsMore: 'كل الإحصاءات', statsPrivate: 'هذه الإحصاءات خاصة بكِ وحدك.',
   curStreak: 'السلسلة الحالية', longest: 'أطول سلسلة', tasksDone: 'مهام منجزة', completion: 'نسبة الإنجاز', successDays: 'أيام مكتملة',
-  weekProgress: 'إنجاز هذا الأسبوع', habitsTitle: 'ثباتك في كل عادة', achCount: 'إنجازات جمعتِها', provisional: '{n} ما زالت مفتوحة',
+  weekProgress: 'إنجاز هذا الأسبوع', habitsTitle: 'ثباتك في كل عادة', achCount: 'إنجازات جمعتِها',
+  lateLabel: 'بعد الموعد — تُحسب بـ {n} نقاط', lateGroup: 'مهام سابقة متاحة', lateGroupD: 'تُحسب بنقاط أقل حتى الموعد النهائي', donePast: 'منجزة سابقًا',
+  onTimeTill: 'كاملة النقاط حتى', earned: 'حصلتِ على {n}', thisWeek: 'مهام الأسبوع',
+  uncheckTitle: 'إلغاء تحديد المهمة؟', uncheckLate: 'ستُحذف {a} نقاط، وإعادة التحديد بعد الموعد تمنحك {l} نقاط فقط.', uncheckYes: 'إلغاء التحديد', keep: 'إبقاؤها', provisional: '{n} ما زالت مفتوحة',
   finalNote: 'النِّسب تشمل المهام التي صدرت فقط؛ المهام المفتوحة قد تتغير حتى تُغلق.',
   achTitle: 'خزانة الإنجازات', achLocked: 'مقفل', achSoon: 'تُضاف الإنجازات قريبًا.', unlockedOn: 'حصلتِ عليه في {date}', newAch: 'إنجاز جديد!',
   mJoinTitle: 'أهلًا بكِ في مشكاه', mJoinD: 'مشكاه سباقٌ مشترك: مهامٌّ بنقاط، ومضمار، وترتيب. اختاري طريقة مشاركتك.',
@@ -160,7 +165,7 @@ async function loadConfig() {
   applyAppearance(CFG.site?.appearance);
 }
 const dRow = r => ({ id: r[0], kind: r[1], date: r[2], opens: r[3], closes: r[4], title: r[5], desc: r[6], icon: r[7], sort: r[8], done: r[9], category: r[10], optional: r[11], streak: r[12] });
-const mRow = r => ({ id: r[0], kind: r[1], date: r[2], opens: r[3], closes: r[4], title: r[5], desc: r[6], icon: r[7], sort: r[8], done: r[9], points: r[10] });
+const mRow = r => ({ id: r[0], kind: r[1], date: r[2], opens: r[3], closes: r[4], title: r[5], desc: r[6], icon: r[7], sort: r[8], done: r[9], points: r[10], late: r[11] ?? 5, awarded: r[12] ?? null });
 async function loadState() {
   S = await rpc('my_state'); lastStateAt = Date.now(); SKEW = S.now - Date.now();
   if (S.me.role === 'admin') return;
@@ -327,23 +332,17 @@ const footer = () => `<footer class="logos"><img src="img/logo-crescent.webp" al
 function topBar() {
   const n = qCount(), th = document.documentElement.dataset.theme === 'night';
   return `<header class="top">
-    <div class="grow"><div class="brand-mini"><span>${T('small')}</span> <b>${T('big')}</b></div>
-      <div class="sub"><span class="status-dot ${netState === 'off' ? 'off' : n ? 'sync' : ''}"></span>
-      ${netState === 'off' ? T('offline') : n ? `<span class="unsaved-badge">${esc(t('unsavedN', { n: num(n) }))}</span>` : esc(dayLine())}</div></div>
-    <button class="icon-btn glass-btn" data-act="theme" aria-label="${esc(t('theme'))}">${svg(th ? 'sun' : 'moon')}</button>
-    <button class="me-pill glass-btn" data-act="profile" aria-label="${esc(t('profile'))}">
-      <span class="pp">${esc(S.me.name)}${SEC === 'mishkah' && S.me.joined ? `<small>${num(S.mishkah.points)} ${esc(t('points'))}</small>` : ''}</span>
-      <span class="circle"><img src="${esc(avUrl(S.me.avatar))}" alt=""></span></button></header>`;
-}
-function dayLine() {
-  const g = CFG.game, d = dayDiff(today(), g.start), n = dayDiff(g.last, g.start) + 1;
-  const dt = new Date(today() + 'T12:00:00Z');
-  const wd = `${arF({ weekday: 'long' }).format(dt)} ${dt.getUTCDate()} ${arF({ month: 'long' }).format(dt)}`;   // no comma: keeps the order right with English digits
-  if (d < 0 || d >= n) return wd;
-  return t('day', { d: num(d + 1), n: num(n) }) + ' · ' + wd;
+    <div class="brand-mini" role="heading" aria-level="1">${T('small')} ${T('big')}</div>
+    <div class="top-ctl">
+      <button class="hdr-btn me-pill" data-act="profile" aria-label="${esc(t('profile'))}">
+        <span class="circle"><img src="${esc(avUrl(S.me.avatar))}" alt="">${netState === 'off' || n ? `<i class="net-dot ${netState === 'off' ? 'off' : 'sync'}"></i>` : ''}</span>
+        <span class="pp">${esc(S.me.name)}</span></button>
+      <button class="hdr-btn theme-btn" data-act="theme" aria-label="${esc(t('theme'))}">${svg(th ? 'sun' : 'moon')}</button>
+    </div></header>`;
 }
 function banners() {
-  const out = [];
+  const out = [], n = qCount();
+  if (netState === 'off') out.push(t('offline')); else if (n) out.push(t('unsavedN', { n: num(n) }));
   if (CFG.game.maintenance) out.push(t('maintNote'));
   else if (CFG.game.paused) out.push(t('pausedNote'));
   if (SEC === 'mishkah' && !PROFILE) {
@@ -357,24 +356,33 @@ function banners() {
 // ديمة — private
 // ════════════════════════════════════════════════════════════════════
 function viewDima() {
-  const v = UI.dima.view;
-  if (v === 'stats') return viewStats();
-  if (v === 'ach') return viewAchLib();
-  const q = S.dima.quote, st = S.dima.streak, stats = S.dima.stats;
-  let h = `<section class="greet"><h1>${T('hello', { name: S.me.name })}</h1><p class="muted">${T('helloSub')}</p></section>`;
-  if (q?.text) h += `<section class="quote-card"><div class="label-top">${T('quoteLabel')}</div>
-    <blockquote class="quote" ${EDIT ? 'data-q="1"' : ''}>${esc(q.text)}</blockquote>${q.author ? `<div class="src">${esc(q.author)}</div>` : ''}</section>`;
-  h += `<section class="streak-card glass" data-bump="streak"><img class="px orange" src="img/orange.webp" alt="">
-      <div class="grow"><div class="tiny muted">${T('streak')}</div><div class="streak-num">${st.cur ? esc(daysAr(st.cur)) : T('streakNone')}</div></div>
-      <button class="mini-stats" data-act="dview" data-v="stats" aria-label="${esc(t('statsMore'))}">
-        <span><b>${num(st.longest)}</b><small>${T('longest')}</small></span>
-        <span><b>${num(pct(stats.requiredDone, stats.required))}%</b><small>${T('completion')}</small></span>
-        <span><b>${num(stats.achievements)}</b><small>${T('achCount')}</small></span></button></section>`;
-  h += weekStrip();
-  h += dimaTasks();
-  h += `<div class="row wrap links-row"><button class="btn secondary sm" data-act="dview" data-v="stats">${svg('chart')} ${T('statsMore')}</button>
-    <button class="btn secondary sm" data-act="dview" data-v="ach">${svg('gift')} ${T('achTitle')}</button></div>`;
-  return h;
+  if (UI.dima.view === 'stats') return viewStats();
+  return hero() + weekStrip() + dimaTasks() +
+    `<div class="row wrap links-row"><button class="btn secondary sm" data-act="dview" data-v="stats">${svg('chart')} ${T('statsMore')}</button></div>`;
+}
+// today's required personal daily tasks (the same numbers as the count beside جدول المتابعة)
+function todayNums() { const td = today(), main = DT.filter(x => x.kind === 'daily' && x.date === td && !x.optional); const dn = main.filter(x => x.done).length; return { dn, all: main.length, left: main.length - dn }; }
+// two squares: quote (physical right) · stacked cards (physical left). RTL grid → first child is on the right.
+function hero() {
+  const q = S.dima.quote, st = S.dima.streak, d = todayNums(), p = pct(d.dn, d.all), card = UI.dima.card || 0;
+  const len = (q?.text || '').length, qs = len <= 26 ? 'q-l' : len <= 64 ? 'q-m' : 'q-s';
+  const quote = q?.text ? `<section class="sq hero-quote glass"><img class="stars" src="img/stars.webp" alt="">
+      <blockquote class="quote ${qs}" ${EDIT ? 'data-q="1"' : ''}>${esc(q.text)}</blockquote>${q.author ? `<div class="src">${esc(q.author)}</div>` : ''}</section>`
+    : `<section class="sq hero-quote glass empty-q"><img class="stars" src="img/stars.webp" alt=""></section>`;
+  const C = 2 * Math.PI * 30;
+  const dots = i => `<span class="dots" aria-hidden="true"><i class="${i === 0 ? 'on' : ''}"></i><i class="${i === 1 ? 'on' : ''}"></i></span>`;
+  return `<div class="hero">${quote}
+    <div class="sq cards-wrap"><button class="cards" data-act="flip" data-card="${card}" aria-label="${esc(t(card ? 'cardToStreak' : 'cardToProgress'))}">
+      <span class="scard edge glass" aria-hidden="true"></span>
+      <span class="scard c2 glass" data-bump="today"><span class="pring" style="--c:${C.toFixed(1)};--o:${(C * (1 - p / 100)).toFixed(1)}">
+          <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30"/><circle class="v" cx="36" cy="36" r="30"/></svg><b class="num">${num(p)}%</b></span>
+        <span class="lbl">${T('todayCard')}</span>
+        <span class="sub num">${d.all ? esc(t('doneOf', { n: num(d.dn), m: num(d.all) })) : esc(t('noTasks'))}</span>
+        <span class="sub2 num">${d.all ? (d.left ? esc(t('leftN', { n: num(d.left) })) : esc(t('allDoneToday'))) : ''}</span>${dots(1)}</span>
+      <span class="scard c1 glass" data-bump="streak"><img class="px orange" src="img/orange.webp" alt="">
+        <span class="lbl">${T('streak')}</span>
+        <span class="val num">${st.cur ? esc(daysAr(st.cur)) : '0'}</span>${st.cur ? '' : `<span class="sub">${T('streakStart')}</span>`}${dots(0)}</span>
+    </button></div></div>`;
 }
 // week overview — also the date selector (history up to today; future days are not selectable)
 function weekStrip() {
@@ -396,6 +404,13 @@ function dState(x) {
   const n = now();
   if (n < x.opens) return 'upcoming';
   if (n < x.closes) return x.done ? 'completed' : (x.kind === 'daily' && x.date < today() ? 'pending' : 'active');
+  return x.done ? 'archived-done' : 'archived-missed';
+}
+function mState(x) {
+  const n = now();
+  if (n < x.opens) return 'upcoming';
+  if (n < x.closes) return x.done ? 'completed' : 'active';
+  if (n < CFG.game.finalClose && S.state !== 'finalized') return x.done ? 'completed' : 'late';
   return x.done ? 'archived-done' : 'archived-missed';
 }
 const sortT = (a, b) => a.sort - b.sort || a.id - b.id;
@@ -428,17 +443,19 @@ function dimaTasks() {
   }
   const dn = main.filter(x => x.done).length;
   const head = `<div class="tasks-head"><h2>${isToday ? T('dayTasks') : esc(fmtDate(sel))}</h2>
-    ${main.length ? `<div class="ring" style="--v:${pct(dn, main.length)}"><span>${esc(t('dayProgress', { n: num(dn), m: num(main.length) }))}</span></div>` : ''}</div>`;
+    ${main.length ? `<span class="count-chip num" aria-label="${esc(t('doneOf', { n: num(dn), m: num(main.length) }))}"><i style="--v:${pct(dn, main.length)}"></i>${esc(t('dayProgress', { n: num(dn), m: num(main.length) }))}</span>` : ''}</div>`;
   return `<section class="tasks-card glass-light">${head}${h || `<div class="empty">${T('noTasks')}</div>`}</section>`;
 }
 function dRowHtml(x) { return taskRow(x, 'd', dState(x), ''); }
 function taskRow(x, p, st, right) {
-  const open = st === 'active' || st === 'pending' || st === 'completed';
+  const open = st === 'active' || st === 'pending' || st === 'completed' || st === 'late';
   const blocked = CFG.game.paused || CFG.game.maintenance || (p === 'm' && S.state === 'finalized');
   const done = st === 'completed' || st === 'archived-done';
-  const cls = ['task', x.kind, done ? 'done' : '', st === 'pending' ? 'pending' : '', st.startsWith('archived') ? 'archived' : '', x.unsaved ? 'unsaved' : ''].join(' ');
+  const cls = ['task', x.kind, st === 'late' ? 'late' : '', done ? 'done' : '', st === 'pending' ? 'pending' : '', st.startsWith('archived') ? 'archived' : '', x.unsaved ? 'unsaved' : ''].join(' ');
   const meta = [];
   if (st.startsWith('archived')) meta.push(esc(st === 'archived-done' ? t('completed') : t('notDone')));
+  else if (st === 'late') meta.push(esc(t('lateLabel', { n: num(x.late) })));
+  else if (p === 'm' && now() >= x.closes) meta.push(esc(t('earned', { n: num(x.awarded ?? x.points) })));
   else if (x.kind !== 'daily' || p === 'm') meta.push(`${esc(t('closesIn'))} <span class="countdown" data-cd="${x.closes}">${fmtLeft(x.closes - now())}</span>`);
   if (x.category) meta.push(esc(x.category));
   if (x.unsaved) meta.push(`<span class="unsaved-badge">${BUSY.has(p + x.id) ? esc(t('saving')) : esc(t('unsaved'))}</span>`);
@@ -454,7 +471,7 @@ function taskRow(x, p, st, right) {
 function viewStats() {
   const st = S.dima.streak, s = S.dima.stats, W = WEEKS[UI.dima.week] || S.dima.week;
   const wDone = W ? W.days.reduce((a, d) => a + (d.status === 'upcoming' ? 0 : d.done), 0) : 0, wAll = W ? W.days.reduce((a, d) => a + (d.status === 'upcoming' ? 0 : d.total), 0) : 0;
-  const tiles = [[st.cur, 'curStreak', true], [st.longest, 'longest'], [s.done, 'tasksDone'], [pct(s.requiredDone, s.required) + '%', 'completion'], [st.success, 'successDays'], [s.achievements, 'achCount']];
+  const tiles = [[st.cur, 'curStreak', true], [st.longest, 'longest'], [pct(s.requiredDone, s.required) + '%', 'completion'], [s.done, 'tasksDone'], [st.success, 'successDays']];
   return `<button class="btn ghost sm back" data-act="dview" data-v="home">→ ${T('back')}</button>
     <h1>${T('statsTitle')}</h1><p class="small muted" style="margin-top:4px">${T('statsPrivate')}</p>
     <div class="stat-grid">${tiles.map(([v, k, o]) => `<div class="stat glass ${o ? 'orange' : ''}"><b>${typeof v === 'number' ? num(v) : esc(v)}</b><span>${T(k)}</span></div>`).join('')}</div>
@@ -466,33 +483,20 @@ function viewStats() {
       return `<div class="habit"><div class="row" style="justify-content:space-between"><b>${esc(hb.title)}</b><span class="num">${num(p)}%</span></div>
         <div class="progress"><i style="width:${p}%"></i></div>
         <div class="tiny muted">${num(hb.done)} / ${num(hb.released)}${hb.editable ? ' · ' + esc(t('provisional', { n: num(hb.editable) })) : ''}</div></div>`;
-    }).join('') || `<div class="empty">${T('noTasks')}</div>`}</div><p class="tiny faint">${T('finalNote')}</p></section>`;
+    }).join('') || `<div class="empty">${T('noTasks')}</div>`}</div><p class="tiny faint">${T('finalNote')}</p></section>
+    ${historyHtml()}`;
 }
-
-// achievements library (cozy inventory)
-function viewAchLib() {
-  const list = S.dima.achievements || [], got = list.filter(a => a.unlockedAt).length;
-  return `<button class="btn ghost sm back" data-act="dview" data-v="home">→ ${T('back')}</button>
-    <div class="row" style="justify-content:space-between"><h1>${T('achTitle')}</h1>${list.length ? `<span class="chip">${num(got)} / ${num(list.length)}</span>` : ''}</div>
-    ${list.length ? `<div class="inventory">${list.map(a => {
-      const p = a.unlockedAt ? null : achProgress(a);
-      return `<button class="slot ${a.unlockedAt ? 'got' : 'locked'}" data-act="ach" data-v="${a.id}">
-        <div class="art">${a.image ? `<img src="${esc(a.image)}" alt="" class="px">` : '<div class="placeholder"></div>'}${a.unlockedAt ? '' : `<span class="lk">${svg('lock')}</span>`}</div>
-        <b>${esc(a.name)}</b>${p != null ? `<div class="progress thin"><i style="width:${(p * 100).toFixed(0)}%"></i></div>` : ''}</button>`;
-    }).join('')}</div>` : `<div class="empty">${T('achSoon')}</div>`}`;
-}
-function achProgress(a) {
-  const s = S.dima.stats, st = S.dima.streak, done = DT.filter(x => x.done);
-  const v = { first_task: s.done ? 1 : 0, streak: st.longest, total_tasks: s.done, success_days: st.success,
-    weekly_count: done.filter(x => x.kind === 'weekly').length, bonus_count: done.filter(x => x.kind === 'bonus').length }[a.condition];
-  return v == null ? null : Math.min(1, v / Math.max(1, a.condition === 'first_task' ? 1 : a.threshold));
-}
-function achSheet(id) {
-  const a = (S.dima.achievements || []).find(x => x.id === +id); if (!a) return;
-  sheet(`<div class="center" style="margin-bottom:10px">${a.image ? `<img src="${esc(a.image)}" alt="" class="px ach-big ${a.unlockedAt ? '' : 'locked'}">` : '<div class="placeholder" style="margin:auto"></div>'}</div>
-    <h2 class="center">${esc(a.name)}</h2><p class="center muted">${esc(a.description || a.hint || '')}</p>
-    <p class="center small">${esc(a.unlockedAt ? t('unlockedOn', { date: fmtWhen(Date.parse(a.unlockedAt)) }) : (a.hint || t('achLocked')))}</p>
-    <button class="btn block" data-act="closeSheet">${T('done')}</button>`);
+// past days, newest first: every released personal task of that day and whether it was done
+function historyHtml() {
+  const td = today(), days = {};
+  for (const x of DT) if (x.date <= td && (x.kind === 'daily' || x.kind === 'weekly')) (days[x.date] ||= []).push(x);
+  const keys = Object.keys(days).sort().reverse();
+  return `<section class="glass-light pad"><h2>${T('historyTitle')}</h2>${keys.length ? `<div class="history">${keys.map(k => {
+    const l = days[k].sort(sortT), req = l.filter(x => x.kind === 'daily' && !x.optional), dn = req.filter(x => x.done).length;
+    const stt = !req.length ? 'none' : dn === req.length ? 'done' : dn ? 'partial' : (now() < Math.max(...req.map(x => x.closes)) ? 'pending' : 'missed');
+    return `<details class="hday"><summary><i class="dot st-${stt}"></i><span class="grow">${esc(fmtDate(k))}${k === td ? ' · ' + esc(t('todayWord')) : ''}</span><b class="num">${num(dn)} / ${num(req.length)}</b></summary>
+      <ul>${l.map(x => `<li class="${x.done ? 'ok' : ''}">${x.done ? svg('check', 'stroke-width="3"') : '<i class="o"></i>'}<span>${esc(x.title)}</span></li>`).join('')}</ul></details>`;
+  }).join('')}</div>` : `<div class="empty">${T('historyNone')}</div>`}</section>`;
 }
 
 // ════════════════════════════════════════════════════════════════════
@@ -501,19 +505,22 @@ function achSheet(id) {
 function viewMishkah() {
   if (!S.me.joined) return mishkahJoin();
   const M = S.mishkah, me = myRank(), n = now();
-  let h = `<section class="m-hero"><div class="m-stat glass"><b class="num" data-count="pts">${num(M.points)}</b><span>${T('myPoints')}</span></div>
-    <div class="m-stat glass"><b class="num">${me ? '#' + num(me) : '—'}</b><span>${T('rank')}</span></div>${partnerCard()}</section>`;
+  let h = `<section class="m-hero"><div class="m-stat glass"><img class="px m-ico" src="img/px-star.webp" alt=""><b class="num" data-count="pts">${num(M.points)}</b><span>${T('myPoints')}</span></div>
+    <div class="m-stat glass"><img class="px m-ico" src="img/px-medal.webp" alt=""><b class="num">${me ? '#' + num(me) : '—'}</b><span>${T('rank')}</span></div>${partnerCard()}</section>`;
   if (S.state === 'pre') {
     h += `<section class="glass pad center"><h2>${T('preTitle')}</h2><div class="pre-count" data-cd-big="${dayStartMs(CFG.game.start)}">${bigCountdown(dayStartMs(CFG.game.start) - now())}</div>
       <p class="small muted" style="margin:12px 0 0">${T('preNote')}</p></section>`;
   }
   if (S.me.mode === 'pair' && M.pair?.status !== 'confirmed') h += `<div class="section-title"><h2>${T('pairTitle')}</h2></div>${pairPanel()}`;
   const open = MT.filter(x => n >= x.opens && n < x.closes), past = MT.filter(x => n >= x.closes);
-  const mRowHtml = x => taskRow(x, 'm', dState(x), `<div class="pts">+${num(x.points)}</div>`);
+  const lateOpen = past.filter(x => mState(x) === 'late'), pastRest = past.filter(x => mState(x) !== 'late');
+  const mRowHtml = x => { const st = mState(x), v = x.done ? (x.awarded ?? x.points) : st === 'late' ? x.late : x.points;
+    return taskRow(x, 'm', st, `<div class="pts ${st === 'late' || (x.done && x.awarded != null && x.awarded < x.points) ? 'late' : ''}">+${num(v)}</div>`); };
   h += `<section class="tasks-card glass-light comp"><div class="tasks-head"><h2>${T('compTasks')}</h2></div>
     ${open.length ? `<div class="tasks">${open.sort(sortT).map(mRowHtml).join('')}</div>` : `<div class="empty">${T('noComp')}</div>`}
-    ${past.length ? `<button class="disclose" data-act="archive" aria-expanded="${UI.mishkah.showArchive}">${T('compArchive')} (${num(past.length)}) ${svg('chev')}</button>
-      ${UI.mishkah.showArchive ? `<div class="tasks">${past.sort((a, b) => b.closes - a.closes).map(mRowHtml).join('')}</div>` : ''}` : ''}</section>`;
+    ${lateOpen.length ? group(T('lateGroup'), 'late', lateOpen, mRowHtml) : ''}
+    ${pastRest.length ? `<button class="disclose" data-act="archive" aria-expanded="${UI.mishkah.showArchive}">${T(S.state === 'finalized' || n >= CFG.game.finalClose ? 'compArchive' : 'donePast')} (${num(pastRest.length)}) ${svg('chev')}</button>
+      ${UI.mishkah.showArchive ? `<div class="tasks">${pastRest.sort((a, b) => b.closes - a.closes).map(mRowHtml).join('')}</div>` : ''}` : ''}</section>`;
   h += viewRace();
   return h;
 }
@@ -693,9 +700,13 @@ function countUp(from, to) {   // animated point counter
 
 // ── completing tasks (optimistic UI, safe offline queue; "saved" only after the server confirms) ──
 const findTask = key => (key[0] === 'd' ? DT : MT).find(k => k.id === +key.slice(1));
-function toggleTask(key) {
+function toggleTask(key, sure) {
   const x = findTask(key); if (!x || EDIT) return;
-  const st = dState(x); if (!['active', 'pending', 'completed'].includes(st)) return;
+  const st = key[0] === 'm' ? mState(x) : dState(x); if (!['active', 'pending', 'completed', 'late'].includes(st)) return;
+  if (key[0] === 'm' && x.done && !sure && now() >= x.closes && (x.awarded ?? x.points) > x.late) {
+    return sheet(`<h2>${T('uncheckTitle')}</h2><p class="muted">${esc(t('uncheckLate', { a: num(x.awarded ?? x.points), l: num(x.late) }))}</p>
+      <div class="row"><button class="btn secondary grow" data-act="closeSheet">${T('keep')}</button><button class="btn grow" data-act="unYes" data-v="${key}">${T('uncheckYes')}</button></div>`);
+  }
   x.done = !x.done; x.unsaved = true; QUEUE[key] = x.done; saveQueue();
   const row = app.querySelector(`[data-task="${key}"]`);
   render();
@@ -721,26 +732,19 @@ async function flushOne(key) {
   if (dima) {
     const st = S.dima.streak; st.cur = data.streak; st.longest = data.longest; st.success = data.success;
     S.dima.stats = data.stats; if (data.week) WEEKS[data.week.start] = data.week;
-    let needState = false;
-    for (const gid of data.granted || []) {
-      const a = (S.dima.achievements || []).find(k => k.id === gid);
-      if (a) { a.unlockedAt = new Date(now()).toISOString(); celebrate({ img: a.image, big: a.title || t('newAch'), msg: a.message || a.name }); }
-      else needState = true;
-    }
-    for (const rid of data.revoked || []) { const a = (S.dima.achievements || []).find(k => k.id === rid); if (a) a.unlockedAt = null; }   // silent
     if (data.changed && data.streak > data.streakBefore) celebrate({ img: 'img/orange.webp', big: streakPhrase(data.streak), msg: streakMessage(data.streak) });
     render();
     if (data.streak !== data.streakBefore) bump('streak');
-    if (needState) loadState().then(render, () => {});
+    bump('today');
   } else {
-    const before = S.mishkah.points; S.mishkah.points = data.points;
+    const before = S.mishkah.points; S.mishkah.points = data.points; if (x) x.awarded = data.awarded ?? null;
     const meRow = BOARD?.rows?.find(r => r[0] === S.me.id); if (meRow) meRow[3] = data.points;
     if (data.v) lastV = data.v;
     render(); countUp(before, data.points);
   }
 }
 async function flushQueue() { for (const key of Object.keys(QUEUE)) if (!BUSY.has(key)) await flushOne(key); }
-function setNet(s) { if (netState === s) return; netState = s; const h = document.getElementById('hdr'); if (h && S && S.me.role !== 'admin') h.innerHTML = topBar(); }
+function setNet(s) { if (netState === s) return; netState = s; const h = document.getElementById('hdr'); if (h && S && S.me.role !== 'admin') { h.innerHTML = topBar(); document.getElementById('banners').innerHTML = banners(); } }
 addEventListener('online', () => { setNet('on'); flushQueue(); poll(true); });
 addEventListener('offline', () => setNet('off'));
 
@@ -828,7 +832,11 @@ async function onClick(e) {
     case 'rtab': UI.mishkah.tab = v; return render();
     case 'archive': UI.mishkah.showArchive = !UI.mishkah.showArchive; return render();
     case 'findMe': return findMe();
-    case 'ach': return achSheet(v);
+    case 'flip': {
+      UI.dima.card = UI.dima.card ? 0 : 1; b.dataset.card = UI.dima.card;
+      b.setAttribute('aria-label', t(UI.dima.card ? 'cardToStreak' : 'cardToProgress')); return;
+    }
+    case 'unYes': closeSheet(); return toggleTask(v, true);
     case 'closeSheet': return closeSheet();
     case 'theme': case 'setTheme': {
       const th = act === 'setTheme' ? v : (document.documentElement.dataset.theme === 'night' ? 'day' : 'night');
@@ -869,14 +877,16 @@ async function startEditPreview(session) {
   S = { now: now(), today: td, state: 'active', v: 1,
     me: { id: 'me', username: 'sample', name: 'نورة', avatar: AVS()[0]?.id, role: 'player', onboarded: true, mode: 'pair', joined: true },
     dima: { quote: { text: 'فَاسْتَبِقُوا الْخَيْرَاتِ', author: 'البقرة 148' }, streak: { cur: 4, longest: 6, success: 9, failed: 1, pending: 1 },
-      stats: { done: 23, required: 28, requiredDone: 23, editable: 3, achievements: 2, habits: [{ title: 'ورد الصباح', kind: 'daily', released: 12, done: 11, editable: 2 }, { title: 'تحدي الأسبوع', kind: 'weekly', released: 2, done: 1, editable: 1 }] },
+      stats: { done: 23, required: 28, requiredDone: 23, editable: 3, habits: [{ title: 'ورد الصباح', kind: 'daily', released: 12, done: 11, editable: 2 }, { title: 'تحدي الأسبوع', kind: 'weekly', released: 2, done: 1, editable: 1 }] },
       achievements: [{ id: 1, name: 'برتقالة', image: 'achievements/orange.webp', unlockedAt: new Date().toISOString(), condition: 'streak', threshold: 3 }, { id: 2, name: 'أسبوع كامل', condition: 'perfect_week', threshold: 1 }],
       week: { start: d(0, -3), hasPrev: true, hasNext: false, days: [-3, -2, -1, 0, 1, 2, 3].map(k => ({ date: d(0, k), status: k < -1 ? 'done' : k === -1 ? 'partial' : k === 0 ? 'pending' : 'upcoming', done: 1, total: 2 })) } },
     mishkah: { points: 40, pair: { id: 'p', status: 'confirmed', members: [{ id: 'me', name: 'نورة', avatar: AVS()[0]?.id, points: 40, today: 1 }, { id: 'x', name: 'سارة', avatar: AVS()[1]?.id, points: 30, today: 0 }] } } };
   DT = [[1, 'daily', d(0, -1), ms(d(0, -1)), ms(d(0, 1)), 'ورد الصباح', '', null, 1, false], [2, 'daily', td, ms(td), ms(d(0, 2)), 'ورد الصباح', 'خمس دقائق بعد الفجر', null, 1, true],
         [3, 'daily', td, ms(td), ms(d(0, 2)), 'ذكر المساء', '', null, 2, false], [4, 'weekly', d(0, -3), ms(d(0, -3)), ms(d(0, 4)), 'تحدي الأسبوع', '', null, 1, false],
         [5, 'bonus', td, ms(td), ms(d(0, 3)), 'مهمة إضافية', '', null, 1, false]].map(dRow);
-  MT = [[9, 'bonus', td, ms(d(0, -2)), ms(d(0, 5)), 'حفظ الدعاء الأول', '', null, 1, true, 10]].map(mRow);
+  MT = [[9, 'weekly', d(0, -2), ms(d(0, -2)), ms(d(0, 5)), 'حفظ سورة الملك ١–٥', '', null, 1, true, 10, 5, 10], [10, 'weekly', d(0, -2), ms(d(0, -2)), ms(d(0, 5)), 'حفظ سورة الملك ٦–١٠', '', null, 2, false, 10, 5, null],
+        [11, 'weekly', d(0, -9), ms(d(0, -9)), ms(d(0, -2)), 'حفظ الدعاء الأول', '', null, 1, false, 10, 5, null]].map(mRow);
+  CFG.game.finalClose = ms(d(0, 30));
   BOARD = { v: 1, rows: [['me', 'نورة', AVS()[0]?.id, 40, 'p', 'pair'], ['x', 'سارة', AVS()[1]?.id, 30, 'p', 'pair'], ['y', 'مريم', AVS()[2]?.id, 55, null, 'individual']] };
   UI.dima.sel = td; UI.dima.week = S.dima.week.start; WEEKS[S.dima.week.start] = S.dima.week;
   addEventListener('message', ev => {
