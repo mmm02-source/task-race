@@ -315,7 +315,8 @@ const playerRows = list => list.map(p => `<tr class="${p.disabled ? 'off' : ''}"
   <td>${p.pair ? `${esc(p.pair.with || '—')} <span class="tiny muted">${p.pair.status === 'confirmed' ? 'مؤكدة' : 'بانتظار'}</span>` : '—'}</td>
   <td class="tiny">${esc(p.lastActive ? fmtDT(p.lastActive) : '—')}</td>
   <td class="row"><button class="btn secondary sm" data-act="pwReset" data-v="${p.id}" data-n="${esc(p.name)}">كلمة مرور جديدة</button>
-    <button class="btn ghost sm" data-act="disable" data-v="${p.id}" data-d="${p.disabled ? '0' : '1'}">${p.disabled ? 'تفعيل' : 'إيقاف'}</button></td></tr>`).join('') || '<tr><td colspan="7" class="center muted">لا يوجد.</td></tr>';
+    <button class="btn ghost sm" data-act="disable" data-v="${p.id}" data-d="${p.disabled ? '0' : '1'}">${p.disabled ? 'تفعيل' : 'إيقاف'}</button>
+    <button class="btn ghost sm danger" data-act="delPlayer" data-v="${p.id}" data-n="${esc(p.name)}">حذف</button></td></tr>`).join('') || '<tr><td colspan="7" class="center muted">لا يوجد.</td></tr>';
 async function pairsView(s) {
   const list = await rpc('admin_pairs');
   s.innerHTML = `<h2 style="margin-top:14px">الثنائيات (${num(list.length)})</h2><p class="small muted">تُكوَّن الثنائيات بالرمز قبل بدء السباق فقط، ولكل واحدة حسابها الخاص. ترتيب الثنائية = متوسط نقاط الاثنتين.</p>
@@ -488,6 +489,12 @@ VIEWS.settings = async main => {
     <section class="glass pad"><h2>النسخ الاحتياطي والاستعادة</h2>
       <p class="small">لا شيء في هذه اللوحة يحذف حسابًا أو سجلًا أو نقاطًا. المهام التي صدرت تُوقف ولا تُحذف، والاقتباسات المستخدمة تُؤرشف، والإصدارات المنشورة للمظهر قابلة للاستعادة.</p>
       <p class="small muted">قاعدة البيانات على خطة Supabase المجانية: النسخ الاحتياطية اليومية التلقائية ليست ضمنها، لذلك يُنصح بتنزيل الترتيب (CSV) أسبوعيًا من «إدارة مشكاه ← الترتيب». التغييرات البنيوية تمر بملفات ترحيل محفوظة في المستودع.</p></section>
+    <section class="glass pad danger-zone"><h2>حذف البيانات</h2>
+      <p class="small">لا يُمكن التراجع عن هذه الأزرار. المهام والاقتباسات والمظهر والإعدادات وحسابات الإشراف لا تُحذف أبدًا.</p>
+      <div class="stack"><div class="row wrap"><span class="grow small"><b>تصفير النتائج</b> — تُحذف كل الإنجازات والنقاط والسلاسل لكل المشاركات، وتبقى حساباتهن وشخصياتهن وثنائياتهن.</span>
+        <button class="btn secondary sm danger" data-act="wipe" data-v="progress">تصفير النتائج</button></div>
+      <div class="row wrap"><span class="grow small"><b>حذف جميع المشاركات</b> — تُحذف كل حسابات المشاركات مع كل بياناتهن، ويلزمهن التسجيل من جديد.</span>
+        <button class="btn sm danger" data-act="wipe" data-v="players">حذف جميع المشاركات</button></div></div></section>
     <section class="glass pad"><h2>المشكلات التقنية</h2>${errs.length ? `<div class="stack small">${errs.slice(0, 20).map(e => `<div><span class="tiny muted">${esc(fmtDT(e.at))}</span> · ${esc(e.kind)} · <span dir="ltr">${esc(e.detail)}</span></div>`).join('')}</div>` : '<p class="small muted">لا توجد أخطاء مسجلة.</p>'}</section>
     <section class="glass pad"><h2>سجل الإشراف</h2><div class="stack small">${audit.map(a => `<div><span class="tiny muted">${esc(fmtDT(a.at))}</span> · ${esc(a.by || '—')} · ${esc(a.action)}</div>`).join('') || '<p class="muted">فارغ.</p>'}</div></section>`;
   $('ctlAdd').addEventListener('submit', async ev => {
@@ -595,6 +602,14 @@ document.addEventListener('click', async e => {
     }
     case 'ctlDis': if (!confirm(b.dataset.d === '1' ? 'إيقاف حساب الإشراف هذا؟' : 'إعادة تفعيل حساب الإشراف؟')) return;
       return go(async () => { await rpc('admin_controller_disabled', { p_id: v, p_disabled: b.dataset.d === '1' }); showTab(TAB); });
+    case 'delPlayer': if (!confirm(`حذف حساب «${b.dataset.n}» نهائيًا مع كل نقاطها وإنجازاتها؟ لا يمكن التراجع. (إن كانت في ثنائي تبقى ثنائيتها بنقاطها ويمكنها تكوين ثنائي جديد)`)) return;
+      return go(async () => { await rpc('admin_delete_player', { p_id: v }); showTab(TAB); }, 'حُذف الحساب');
+    case 'wipe': {
+      const msg = v === 'players' ? 'سيُحذف كل حساب مشاركة مع كل بياناته، ويلزم الجميع التسجيل من جديد.' : 'ستُحذف كل الإنجازات والنقاط والسلاسل لكل المشاركات (تبقى الحسابات).';
+      const typed = prompt(msg + '\nلا يمكن التراجع. للتأكيد اكتبي كلمة: احذف'); if (typed == null) return;
+      if (typed.trim() !== 'احذف') return toast('لم يُحذف شيء: كلمة التأكيد غير صحيحة', true);
+      return go(async () => { const r = await rpc('admin_wipe', { p_scope: v, p_confirm: 'احذف' }); toast(v === 'players' ? `حُذفت ${num(r.players)} حسابات` : `صُفّرت نتائج ${num(r.players)} مشاركة`); showTab(TAB); });
+    }
     case 'disable': if (!confirm(b.dataset.d === '1' ? 'إيقاف هذا الحساب؟ (لا يُحذف شيء)' : 'إعادة تفعيل الحساب؟')) return;
       return go(async () => { await rpc('admin_set_disabled', { p_id: v, p_disabled: b.dataset.d === '1' }); showTab(TAB); });
     case 'finalize': if (!confirm(v === '1' ? 'اعتماد النتائج النهائية لمشكاه؟ لن يمكن إنجاز مهام مشكاه بعدها.' : 'إعادة فتح مشكاه؟')) return;

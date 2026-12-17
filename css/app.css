@@ -493,3 +493,4 @@ body.plain .ann-empty, body:not(.editing) .ann-empty { display: none; }
 .scard.c1, .scard.c2 { background: linear-gradient(160deg, rgba(255, 255, 255, .86), rgba(246, 244, 251, .78)); }
 [data-theme="night"] .scard.c1, [data-theme="night"] .scard.c2 { background: linear-gradient(160deg, rgba(36, 42, 88, .92), rgba(22, 26, 64, .9)); }
 
+.want-pair { margin-bottom: 14px; align-items: center; gap: 10px; }

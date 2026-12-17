@@ -37,7 +37,8 @@ const TXT = {
   achTitle: 'خزانة الإنجازات', achLocked: 'مقفل', achSoon: 'تُضاف الإنجازات قريبًا.', unlockedOn: 'حصلتِ عليه في {date}', newAch: 'إنجاز جديد!',
   mJoinTitle: 'أهلًا بكِ في مشكاه', mJoinD: 'مشكاه سباقٌ مشترك: مهامٌّ بنقاط، ومضمار، وترتيب. اختاري طريقة مشاركتك.',
   modeInd: 'فردي', modeIndD: 'تتقدمين في السباق وحدك.', modePair: 'ثنائي', modePairD: 'تتسابقين مع ثنائيتك في مسار واحد، ولكلٍّ منكما نقاطها.',
-  pairsLockedNote: 'تكوين الثنائيات متاح قبل بدء السباق فقط.', pairLocked: 'بدأ السباق فأُغلق تكوين الثنائيات، وستتسابقين فرديًا.',
+  pairsLockedNote: 'اعتُمدت النتائج فأُغلق تكوين الثنائيات.', pairLocked: 'اعتُمدت النتائج فأُغلق تكوين الثنائيات.',
+  wantPair: 'تريدين المشاركة مع ثنائية؟ يمكنكِ تكوين ثنائي في أي وقت، وتبقى نقاطكِ كما هي.', toPair: 'كوّني ثنائيًا', toInd: 'المتابعة فرديًا',
   pairTitle: 'ثنائيتك', createPair: 'أنشئي ثنائيًا', createPairD: 'تحصلين على رمز ترسلينه إلى ثنائيتك.',
   joinPair: 'انضمي بالرمز', joinPairD: 'أدخلي الرمز الذي أرسلته ثنائيتك.', check: 'تحقّقي',
   shareCode: 'أرسلي هذا الرمز إلى ثنائيتك', copy: 'نسخ', copied: 'نُسخ الرمز', newCode: 'رمز جديد', cancelPair: 'إلغاء الثنائي',
@@ -60,7 +61,7 @@ const ERR = {
   invalid_credentials: 'اسم المستخدم أو كلمة المرور غير صحيحة', weak_password: 'كلمة المرور من 6 إلى 72 حرفًا',
   username_taken: 'هذا الاسم مستخدم، اختاري اسمًا آخر', invalid_username: 'الاسم من 2 إلى 24 حرفًا، بلا رموز خاصة',
   registration_closed: 'التسجيل مغلق حاليًا', invite_invalid: 'رمز الدعوة غير صالح', try_later: 'ضغط كبير الآن، حاولي بعد دقيقة',
-  pairs_locked: 'أُغلق تكوين الثنائيات بعد بدء السباق', already_in_pair: 'أنتِ في ثنائي بالفعل', request_pending: 'لديك طلب انضمام قيد الانتظار',
+  pairs_locked: 'اعتُمدت النتائج فأُغلق تكوين الثنائيات', already_in_pair: 'أنتِ في ثنائي بالفعل', request_pending: 'لديك طلب انضمام قيد الانتظار',
   code_invalid: 'الرمز غير صحيح', code_used: 'هذا الرمز لم يعد صالحًا', code_cancelled: 'أُلغي هذا الرمز', code_busy: 'هناك طلب آخر على هذا الرمز، حاولي لاحقًا',
   own_code: 'هذا رمزك أنتِ', no_pending_pair: 'لا يوجد ثنائي قيد الانتظار', no_request: 'لا يوجد طلب', pair_full: 'الثنائي مكتمل',
   partner_already_paired: 'انضمّت هذه اللاعبة إلى ثنائي آخر', leave_pair_first: 'ألغي الثنائي أولًا', no_avatar: 'اختاري شخصية أولًا',
@@ -540,6 +541,7 @@ function viewMishkah() {
       <p class="small muted" style="margin:12px 0 0">${T('preNote')}</p></section>`;
   }
   if (S.me.mode === 'pair' && M.pair?.status !== 'confirmed') h += `<div class="section-title"><h2>${T('pairTitle')}</h2></div>${pairPanel()}`;
+  else if (S.me.mode === 'individual' && S.state !== 'finalized') h += `<div class="glass-light pad row wrap want-pair"><span class="grow small">${T('wantPair')}</span><button class="btn secondary sm" data-act="join" data-v="pair">${T('toPair')}</button></div>`;
   const open = MT.filter(x => n >= x.opens && n < x.closes), past = MT.filter(x => n >= x.closes);
   const lateOpen = past.filter(x => mState(x) === 'late'), pastRest = past.filter(x => mState(x) !== 'late');
   const mRowHtml = x => { const st = mState(x), v = x.done ? (x.awarded ?? x.points) : st === 'late' ? x.late : x.points;
@@ -553,7 +555,7 @@ function viewMishkah() {
   return h;
 }
 function mishkahJoin() {
-  const pre = S.state === 'pre';
+  const pre = S.state !== 'finalized';
   return `<section class="m-join glass pad"><h1>${T('mJoinTitle')}</h1><p class="muted">${T('mJoinD')}</p>
     <div class="m-me"><img class="av" src="${esc(avUrl(S.me.avatar))}" alt=""><b>${esc(S.me.name)}</b></div>
     <button class="choice" data-act="join" data-v="individual"><b>${T('modeInd')}</b><span class="small muted">${T('modeIndD')}</span></button>
@@ -573,9 +575,9 @@ function partnerCard() {
 }
 // ثنائي panel
 function pairPanel() {
-  const P = S.mishkah.pair, O = S.mishkah.outgoing, pre = S.state === 'pre';
+  const P = S.mishkah.pair, O = S.mishkah.outgoing;
   if (P?.status === 'confirmed') return '';
-  if (!pre) return `<div class="note">${T('pairLocked')}</div>`;
+  if (S.state === 'finalized') return `<div class="note">${T('pairLocked')}</div>`;
   if (P?.status === 'pending' && P.mine) {
     return `<div class="glass pad stack">
       <p class="center small muted" style="margin:0">${T('shareCode')}</p><div class="code-box">${esc(P.code || '······')}</div>
@@ -597,7 +599,8 @@ function pairPanel() {
         <button class="btn sm" type="submit">${T('check')}</button></form>
       ${L ? `<div class="row" style="margin-top:12px"><img class="av" src="${esc(avUrl(L.avatar))}" alt="" style="height:52px"><div class="grow"><b>${esc(t('codeOf', { name: L.name }))}</b>
         ${L.busy ? `<div class="tiny muted">${T('codeBusyNote')}</div>` : ''}</div>
-        <button class="btn sm" data-act="requestJoin" ${L.busy ? 'disabled' : ''}>${T('sendRequest')}</button></div>` : ''}</div><div id="pairErr"></div>`;
+        <button class="btn sm" data-act="requestJoin" ${L.busy ? 'disabled' : ''}>${T('sendRequest')}</button></div>` : ''}</div>
+    <div class="center"><button class="btn ghost sm" data-act="join" data-v="individual">${T('toInd')}</button></div><div id="pairErr"></div>`;
 }
 
 // race & leaderboard (only مشكاه participants and their competition points)

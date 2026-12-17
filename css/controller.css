@@ -66,3 +66,6 @@ details summary { cursor: pointer; font-weight: 600; }
 .slider input[type=range] { width: 100%; accent-color: var(--primary-2, #3d4c8c); }
 .img-row .row { gap: 8px; align-items: center; }
 .ed-bar .chk { font-size: 13px; }
+.btn.danger { color: var(--error); }
+.btn.danger:not(.secondary):not(.ghost) { background: var(--error); color: #fff; }
+.danger-zone { border: 1px solid var(--error-bg); }

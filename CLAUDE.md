@@ -16,6 +16,10 @@ Work on `dima-v2`, push it to `preview`, test on TEST, then fast-forward `main`.
 `index.html` + `js/app.js` + `css/app.css` (players), `controller.html` + `js/controller.js` (controllers; no MFA since migration 111). Live v1 code before launch: git tag `pre-launch-v1`. Pre-launch DB backup: private schema
 `backup_20261217` on LIVE (not exposed to the API). Migration 110 revoked the old v1 RPCs/table writes (v1 tables and rows kept).
 The pre-launch participant reset (owner-authorized, once) is done: from now on never delete participants or gameplay data.
+  Exception (migration 114, owner request): controllers themselves may delete one participant (المشاركات ← حذف) or press
+  «تصفير النتائج» / «حذف جميع المشاركات» in الإعدادات (typed confirmation «احذف», audited). Never call these from code or migrations.
+- Pairs (migration 114): can be formed any time until results are finalized, also by players who joined as individuals;
+  points stay per person.
 - Visual editor (migration 109): appearance JSON = `day`/`night` colour tokens, `all` (theme-free: `--zoom`, `--fw-title`,
   `--radius`, `--gap`, `--blur`, `--dense`, `--s-*`/`--o-*` image size/opacity), `images` (orange/star/medal/`av-<id>` → site-assets
   URLs only), `fontUrl`. Defaults in CSS = approved design; `{}` = original. Edit markers only exist inside `?edit=1` in the controller iframe.
