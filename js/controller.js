@@ -2,7 +2,7 @@
    ديمة — controller dashboard (لوحة الإشراف).
    No link to this page exists in the player site. Every action calls an
    admin_* database function that itself checks: role = admin, account
-   active, and a secret controller login (see ctlKey). Nothing here can read a
+   active, and a controller login made through the shared admin link (ctlKey). Nothing here can read a
    participant's private ديمة activity: the database offers no such function.
    ════════════════════════════════════════════════════════════════════ */
 (() => {
@@ -20,7 +20,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const NF = new Intl.NumberFormat('en-US'), num = n => NF.format(n ?? 0);
 const $ = id => document.getElementById(id);
 let CFG = null, ME = null, TAB = 'overview', SUB = {}, DATA = {}, TEXTS = {}, EDITOR = { key: null, sec: 'dima', view: 'home', theme: 'day', width: 390 };
-const ERR = { not_authorized: 'غير مصرّح: يلزم حساب إشراف مع التحقق بخطوتين', invalid_credentials: 'اسم المستخدم أو كلمة المرور غير صحيحة',
+const ERR = { not_authorized: 'غير مصرّح: يلزم حساب إشراف', username_taken: 'هذا الاسم مستخدم', invalid_username: 'الاسم غير صالح (2–24 حرفًا بلا رموز)', not_found: 'غير موجود', invalid_credentials: 'اسم المستخدم أو كلمة المرور غير صحيحة',
   already_started: 'لا يمكن تغيير البداية أو المنطقة الزمنية بعد بدء النشاط', date_in_past: 'التاريخ في الماضي', invalid_dates: 'التواريخ غير صحيحة',
   invalid_timezone: 'منطقة زمنية غير معروفة', section_locked: 'لا يمكن نقل مهمة صدرت إلى القسم الآخر', invalid_appearance: 'قيمة مظهر غير مسموحة',
   invalid_font: 'رابط الخط غير مسموح', weak_password: 'كلمة المرور من 6 إلى 72 حرفًا', not_self: 'لا يمكنك إيقاف حسابك', too_large: 'المحتوى كبير جدًا' };
@@ -49,10 +49,10 @@ function isoToZoned(iso) {
 const fmtDT = iso => iso ? new Intl.DateTimeFormat('ar-EG-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short', timeZone: tz() }).format(new Date(iso)) : '—';
 const fmtD = d => d ? new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(d + 'T12:00:00Z')) : '—';
 
-// ── sign in + two-factor ──
-// The controller login is private: it only exists with the owner's private link (controller.html#<key>).
-// The key is the secret login id of her account (c<key>@controller.race.invalid) — the database accepts
-// controller work only from such accounts (is_admin), so this is real protection, not just a hidden form.
+// ── sign in ──
+// The controller login only exists with the shared admin link (controller.html#<key>). Each controller then signs in
+// with their own name + password; the database turns key + name into the login id (controller_login_email) and
+// accepts controller work only from such logins (is_admin), so this is real protection, not just a hidden form.
 const KEY_RE = /^[a-z2-7]{32}$/;
 const ctlKey = () => { const h = decodeURIComponent((location.hash || '').slice(1)).trim().toLowerCase(); return KEY_RE.test(h) ? h : null; };
 function renderNotFound() {
@@ -75,14 +75,18 @@ async function boot(retried) {
 function renderLogin(msg = '') {
   const key = ctlKey(); if (!key) return renderNotFound();
   root.innerHTML = `<div class="auth"><div class="auth-box glass-panel"><h1 class="center">لوحة الإشراف</h1>
-    <form id="lf"><input type="text" autocomplete="username" value="الإشراف" hidden>
-    <div class="field"><label class="label" for="lPw">كلمة المرور</label><input class="input" id="lPw" type="password" autocomplete="current-password" autofocus></div>
+    <form id="lf"><div class="field"><label class="label" for="lName">اسم الإشراف</label><input class="input" id="lName" autocomplete="username" placeholder="مثال: إشراف1" autofocus></div>
+    <div class="field"><label class="label" for="lPw">كلمة المرور</label><input class="input" id="lPw" type="password" autocomplete="current-password"></div>
     <button class="btn block" type="submit">دخول</button><div id="lMsg">${msg ? `<div class="note err">${esc(msg)}</div>` : ''}</div></form></div></div>`;
   $('lf').addEventListener('submit', async ev => {
     ev.preventDefault(); const b = ev.target.querySelector('button'); b.disabled = true;
     try {
-      const { error } = await sb.auth.signInWithPassword({ email: 'c' + key + '@controller.race.invalid', password: $('lPw').value });
-      if (error) throw new Error(/invalid/i.test(error.message) ? 'كلمة المرور غير صحيحة.' : error.message);
+      const name = $('lName').value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).trim();
+      if (!name) throw new Error('اكتبي اسم الإشراف.');
+      const email = await rpc('controller_login_email', { p_key: key, p_name: name });
+      if (!email) return renderNotFound();
+      const { error } = await sb.auth.signInWithPassword({ email, password: $('lPw').value });
+      if (error) throw new Error(/invalid/i.test(error.message) ? 'الاسم أو كلمة المرور غير صحيحة.' : error.message);
       await afterLogin();
     } catch (e) { b.disabled = false; $('lMsg').innerHTML = `<div class="note err">${esc(errMsg(e))}</div>`; }
   });
@@ -455,7 +459,7 @@ addEventListener('message', ev => {
 // ════════ settings & recovery ════════
 VIEWS.settings = async main => {
   const o = await rpc('admin_overview'); DATA.ov = o; const c = o.config;
-  const [audit, errs, inv] = await Promise.all([rpc('admin_audit_log', { p_limit: 60 }), rpc('admin_errors'), rpc('admin_invites')]);
+  const [audit, errs, inv, ctls] = await Promise.all([rpc('admin_audit_log', { p_limit: 60 }), rpc('admin_errors'), rpc('admin_invites'), rpc('admin_controllers')]);
   const started = o.state !== 'pre';
   main.innerHTML = `<h1>الإعدادات والاستعادة</h1>
     <section class="glass pad"><h2>المواعيد</h2><form id="cf" class="form">
@@ -469,6 +473,14 @@ VIEWS.settings = async main => {
       ${c.registration_mode === 'invite' ? `<div class="row wrap" style="margin-top:10px"><input class="input" type="number" id="invN" value="1" min="1" max="50" style="width:90px"><input class="input" type="number" id="invU" value="30" min="1" max="500" style="width:90px">
         <button class="btn sm" data-act="mkInv">إنشاء رموز (العدد · مرات الاستخدام)</button></div>
         <div class="stack" style="margin-top:10px">${inv.filter(i => i.active).map(i => `<div class="row small"><code dir="ltr">${esc(i.code)}</code><span class="grow">متبقٍ ${num(i.uses_left)}</span><button class="btn ghost sm" data-act="rmInv" data-v="${esc(i.code)}">تعطيل</button></div>`).join('')}</div>` : ''}</section>
+    <section class="glass pad"><h2>حسابات الإشراف</h2>
+      <p class="small muted">كل حساب إشراف يدخل من رابط الإشراف نفسه باسمه وكلمة مروره. الرابط وحده لا يكفي للدخول.</p>
+      <div class="stack">${ctls.map(a => `<div class="row wrap small"><b class="grow">${esc(a.name)}${a.me ? ' <span class="tiny muted">(أنتِ)</span>' : ''}${a.disabled ? ' <span class="tiny muted">· موقوف</span>' : ''}</b>
+        <button class="btn ghost sm" data-act="ctlPw" data-v="${esc(a.id)}" data-n="${esc(a.name)}">${a.me ? 'تغيير كلمة مروري' : 'تعيين كلمة مرور'}</button>
+        ${a.me ? '' : `<button class="btn ghost sm" data-act="ctlDis" data-v="${esc(a.id)}" data-d="${a.disabled ? '0' : '1'}">${a.disabled ? 'إعادة التفعيل' : 'إيقاف'}</button>`}</div>`).join('')}</div>
+      <form id="ctlAdd" class="row wrap" style="margin-top:12px"><input class="input" name="n" placeholder="اسم جديد، مثل إشراف2" style="width:180px" autocomplete="off">
+        <input class="input" name="p" type="password" placeholder="كلمة المرور (6 أحرف أو أكثر)" style="width:200px" autocomplete="new-password">
+        <button class="btn sm" type="submit">إضافة حساب إشراف</button></form></section>
     <section class="glass pad"><h2>التشغيل</h2><div class="row wrap">
       <button class="btn ${c.paused_since ? '' : 'secondary'} sm" data-act="pause" data-v="${c.paused_since ? '0' : '1'}">${c.paused_since ? 'استئناف (تُمدَّد المواعيد المفتوحة)' : 'إيقاف مؤقت'}</button>
       <button class="btn ${c.maintenance ? '' : 'secondary'} sm" data-act="maint" data-v="${c.maintenance ? '0' : '1'}">${c.maintenance ? 'إنهاء الصيانة' : 'وضع الصيانة'}</button></div>
@@ -478,6 +490,12 @@ VIEWS.settings = async main => {
       <p class="small muted">قاعدة البيانات على خطة Supabase المجانية: النسخ الاحتياطية اليومية التلقائية ليست ضمنها، لذلك يُنصح بتنزيل الترتيب (CSV) أسبوعيًا من «إدارة مشكاه ← الترتيب». التغييرات البنيوية تمر بملفات ترحيل محفوظة في المستودع.</p></section>
     <section class="glass pad"><h2>المشكلات التقنية</h2>${errs.length ? `<div class="stack small">${errs.slice(0, 20).map(e => `<div><span class="tiny muted">${esc(fmtDT(e.at))}</span> · ${esc(e.kind)} · <span dir="ltr">${esc(e.detail)}</span></div>`).join('')}</div>` : '<p class="small muted">لا توجد أخطاء مسجلة.</p>'}</section>
     <section class="glass pad"><h2>سجل الإشراف</h2><div class="stack small">${audit.map(a => `<div><span class="tiny muted">${esc(fmtDT(a.at))}</span> · ${esc(a.by || '—')} · ${esc(a.action)}</div>`).join('') || '<p class="muted">فارغ.</p>'}</div></section>`;
+  $('ctlAdd').addEventListener('submit', async ev => {
+    ev.preventDefault(); const f = ev.target, bt = f.querySelector('button'); bt.disabled = true;
+    const n = f.n.value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
+    try { await rpc('admin_add_controller', { p_name: n, p_password: f.p.value }); toast('أُضيف حساب الإشراف «' + n + '». أرسلي له الرابط والاسم وكلمة المرور بنفسك.'); showTab('settings'); }
+    catch (e) { bt.disabled = false; toast(errMsg(e), true); }
+  });
   $('cf').addEventListener('submit', async ev => {
     ev.preventDefault(); const f = ev.target, p = { last_release_date: f.last_release_date.value };
     if (!started) { p.start_date = f.start_date.value; p.timezone = f.timezone.value.trim(); }
@@ -571,6 +589,12 @@ document.addEventListener('click', async e => {
       const pw = prompt(`كلمة مرور جديدة لـ ${b.dataset.n} (6 أحرف على الأقل):`); if (!pw) return;
       return go(() => rpc('admin_set_password', { p_id: v, p_password: pw }), 'تم تعيين كلمة المرور. أرسليها لها بنفسك.');
     }
+    case 'ctlPw': {
+      const pw = prompt(`كلمة مرور جديدة لـ ${b.dataset.n} (6 أحرف على الأقل):`); if (!pw) return;
+      return go(() => rpc('admin_controller_password', { p_id: v, p_password: pw }), 'تم تغيير كلمة المرور.');
+    }
+    case 'ctlDis': if (!confirm(b.dataset.d === '1' ? 'إيقاف حساب الإشراف هذا؟' : 'إعادة تفعيل حساب الإشراف؟')) return;
+      return go(async () => { await rpc('admin_controller_disabled', { p_id: v, p_disabled: b.dataset.d === '1' }); showTab(TAB); });
     case 'disable': if (!confirm(b.dataset.d === '1' ? 'إيقاف هذا الحساب؟ (لا يُحذف شيء)' : 'إعادة تفعيل الحساب؟')) return;
       return go(async () => { await rpc('admin_set_disabled', { p_id: v, p_disabled: b.dataset.d === '1' }); showTab(TAB); });
     case 'finalize': if (!confirm(v === '1' ? 'اعتماد النتائج النهائية لمشكاه؟ لن يمكن إنجاز مهام مشكاه بعدها.' : 'إعادة فتح مشكاه؟')) return;

@@ -31,12 +31,14 @@ The pre-launch participant reset (owner-authorized, once) is done: from now on n
   خزانة الإنجازات was removed from the UI (tables kept; nothing deleted).
 - Backgrounds are smooth CSS gradients (`--bg-img`, colours taken from the owner's images, no grain);
   pixel icons `img/px-star.webp` (نقاطي) and `img/px-medal.webp` (ترتيبي), `img/orange.webp` (streak).
-- Private controller login (migration 111): a controller's auth e-mail is `c<key>@controller.race.invalid`, key = 32 chars
-  `[a-z2-7]`, and their private link is `controller.html#<key>` + their password. `is_admin()` = role admin, not disabled,
-  and the JWT e-mail has that form, so signing in by name never gives controller access. Without a valid link the page shows
-  «الصفحة غير موجودة» and no login form (`controller_link(key)` check). Keys are never committed. To add a controller or
-  replace a leaked link: generate a new random key, set `auth.users.email` and the `email` in `auth.identities.identity_data`
-  for that admin, delete their `auth.sessions`, then give them the new link privately.
+- Controller login (migrations 111–112): one shared admin link `controller.html#<key>` for all controllers; each signs in
+  with their own name (e.g. «إشراف1») + password. The key lives only in `public.controller_gate` (RLS, no API grants), never in
+  the repo. Login id = `c<sha256(key:username_key)[:32]>@controller.race.invalid` (`_controller_email`, given to the page by
+  `controller_login_email(key, name)` only for the right key). `is_admin()` = role admin, not disabled, JWT e-mail equals
+  `_controller_email(username)`, so a player-site login never gives controller access. Without a valid link the page shows
+  «الصفحة غير موجودة». Controllers add/disable other controllers and change passwords in الإعدادات ← حسابات الإشراف.
+  To replace a leaked link: update `controller_gate.link_key`, then recompute `auth.users.email` and identities' `email` for
+  every admin with `_controller_email(username)` and delete their `auth.sessions`.
 
 ## Architecture
 
