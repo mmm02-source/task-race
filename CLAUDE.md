@@ -8,12 +8,18 @@ The owner has **no coding experience**. Do all technical work yourself; when the
 step at a time with the exact link, button and what they will see. Never ask them to paste passwords,
 tokens or secret keys into the chat.
 
-## v3 «جدول ديمة» (branch `dima-v2` → `/preview/`, TEST database only until launch)
+## v3 «جدول ديمة» — LIVE since 2026-12-17 (the v1 sections further down are history)
 
-The sections below describe live v1 (`main`). v3 is a different app on branch `dima-v2`:
+`main` → live site (LIVE project `pwklvegccbcutaypnesd`); `preview` → `/preview/` (TEST project `njkpchddozlrcpujrjkh`).
+Same code on both: `config.js` picks the project by path (`/preview/` or localhost → TEST, otherwise LIVE).
+Work on `dima-v2`, push it to `preview`, test on TEST, then fast-forward `main`. Apply each new migration to TEST first, then LIVE.
 `index.html` + `js/app.js` + `css/app.css` (players), `controller.html` + `js/controller.js` (controllers, TOTP MFA required:
-`is_admin()` needs JWT `aal2`). `config.js` on this branch points to the **TEST** project `njkpchddozlrcpujrjkh`; switch it back to
-PROD only at launch, after the owner approves applying migrations 100–107 to PROD.
+`is_admin()` needs JWT `aal2`). Live v1 code before launch: git tag `pre-launch-v1`. Pre-launch DB backup: private schema
+`backup_20261217` on LIVE (not exposed to the API). Migration 110 revoked the old v1 RPCs/table writes (v1 tables and rows kept).
+The pre-launch participant reset (owner-authorized, once) is done: from now on never delete participants or gameplay data.
+- Visual editor (migration 109): appearance JSON = `day`/`night` colour tokens, `all` (theme-free: `--zoom`, `--fw-title`,
+  `--radius`, `--gap`, `--blur`, `--dense`, `--s-*`/`--o-*` image size/opacity), `images` (orange/star/medal/`av-<id>` → site-assets
+  URLs only), `fontUrl`. Defaults in CSS = approved design; `{}` = original. Edit markers only exist inside `?edit=1` in the controller iframe.
 
 - Two sections, one account: **ديمة** (private habits; `task_completions`; streak, stats, daily quote) and **مشكاه**
   (competition; `comp_completions`; points, pairs, race). Personal ديمة data is never returned to anyone but its owner.
