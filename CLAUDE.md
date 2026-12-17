@@ -23,7 +23,7 @@ PROD only at launch, after the owner approves applying migrations 100–107 to P
 - ديمة home: header (title right, profile + theme left) → two squares (quote right; stacked cards left: streak / today's
   progress, `.cards[data-card]`) → week strip → «جدول المتابعة» → link to private statistics (incl. history).
   خزانة الإنجازات was removed from the UI (tables kept; nothing deleted).
-- Backgrounds `img/bg-day.webp` / `img/bg-night.webp` (supplied by the owner), decorative `img/stars.webp`,
+- Backgrounds are smooth CSS gradients (`--bg-img`, colours taken from the owner's images, no grain); decorative `img/stars.webp`,
   pixel icons `img/px-star.webp` (نقاطي) and `img/px-medal.webp` (ترتيبي), `img/orange.webp` (streak).
 - Supabase MFA refuses a verify that comes from a different IP than its challenge (`mfa_ip_address_mismatch`); the
   cloud test container's proxy sometimes changes IP, so automated controller logins may need a retry.

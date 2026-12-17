@@ -40,7 +40,7 @@
   --missed: #b6b2c8; --upcoming: rgba(31, 29, 79, .12);
   --track-1: #1d1c4c; --track-2: #24235a; --track-border: #0b0e27; --track-head: #0b0e27; --track-mine: #3d4c8c;
   --av-bg: linear-gradient(150deg, #e6ecf8, #c8d3ea); --hdr-shadow: 0 2px 8px rgba(30, 34, 80, .06);
-  --bg-img: url("../img/bg-day.webp");
+  --bg-img: radial-gradient(90% 70% at 85% 0%, #f4f2f8 0%, rgba(244, 242, 248, 0) 70%), radial-gradient(80% 70% at 0% 100%, #b49fc2 0%, rgba(180, 159, 194, 0) 75%), linear-gradient(180deg, #e9e5f0 0%, #cdbfd8 100%);
   color-scheme: light;
 }
 /* NIGHT: the original navy with purple glow and gold */
@@ -61,7 +61,7 @@
   --missed: rgba(239, 234, 224, .28); --upcoming: rgba(235, 220, 255, .1);
   --track-1: #1a1946; --track-2: #211f55; --track-border: #05061a; --track-head: #05061a; --track-mine: #33407e;
   --av-bg: linear-gradient(150deg, #2a3466, #161c42); --hdr-shadow: 0 4px 12px rgba(3, 4, 18, .28);
-  --bg-img: url("../img/bg-night.webp");
+  --bg-img: radial-gradient(70% 60% at 0% 0%, rgba(84, 32, 56, .85) 0%, rgba(84, 32, 56, 0) 70%), radial-gradient(60% 50% at 20% 30%, rgba(42, 22, 64, .6) 0%, rgba(42, 22, 64, 0) 75%), linear-gradient(160deg, #120f30 0%, #090d2a 55%, #080b26 100%);
   color-scheme: dark;
 }
 
@@ -74,7 +74,7 @@ body {
 }
 /* the supplied backgrounds, fixed to the viewport (a pseudo-element works on iOS too, unlike background-attachment: fixed) */
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: var(--bg-img) center / cover no-repeat, linear-gradient(180deg, var(--bg-a), var(--bg-b)); }
+  background: var(--bg-img); }
 button, input, select, textarea { font: inherit; color: inherit; }
 img { max-width: 100%; }
 .px { image-rendering: pixelated; image-rendering: crisp-edges; }
@@ -478,4 +478,7 @@ body.editing [data-t]:hover, body.editing [data-q]:hover { outline: 2px dashed v
 .hero .glass, .hdr-btn { -webkit-backdrop-filter: blur(22px) saturate(115%); backdrop-filter: blur(22px) saturate(115%); }
 [data-theme="night"] .hero .glass { background: linear-gradient(160deg, rgba(150, 170, 240, .10), rgba(120, 140, 220, .05)); }
 [data-theme="night"] .hdr-btn { background: rgba(150, 170, 240, .09); }
-.scard.c1, .scard.c2 { background-color: color-mix(in srgb, var(--bg-flat) 35%, transparent); }
+.scard.c1, .scard.c2 { background: linear-gradient(160deg, rgba(255, 255, 255, .86), rgba(246, 244, 251, .78)); }
+.scard.edge { background: rgba(255, 255, 255, .6); }
+[data-theme="night"] .scard.c1, [data-theme="night"] .scard.c2 { background: linear-gradient(160deg, rgba(36, 42, 88, .92), rgba(22, 26, 64, .9)); }
+[data-theme="night"] .scard.edge { background: rgba(30, 36, 78, .7); }
