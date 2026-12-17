@@ -361,25 +361,40 @@ function viewDima() {
     `<div class="row wrap links-row"><button class="btn secondary sm" data-act="dview" data-v="stats">${svg('chart')} ${T('statsMore')}</button></div>`;
 }
 // today's required personal daily tasks (the same numbers as the count beside جدول المتابعة)
+// the top card always falls to the left; the one beneath rises; the fallen card settles back behind it (a loop)
+let flipBusy = false;
+function flipCards(b) {
+  if (flipBusy) return;
+  const top = b.querySelector('.scard[data-pos="front"]'), under = b.querySelector('.scard[data-pos="back"]'); if (!top || !under) return;
+  UI.dima.card = UI.dima.card ? 0 : 1; b.dataset.card = UI.dima.card;
+  b.setAttribute('aria-label', t(UI.dima.card ? 'cardToStreak' : 'cardToProgress'));
+  if (reduced()) { top.dataset.pos = 'back'; under.dataset.pos = 'front'; return; }
+  flipBusy = true;
+  top.classList.add('falling'); under.dataset.pos = 'front';
+  setTimeout(() => {
+    top.classList.add('notrans'); top.classList.remove('falling'); top.dataset.pos = 'back'; top.style.opacity = '0';
+    void top.offsetWidth; top.classList.remove('notrans'); top.style.opacity = '';   // fades back in, behind
+    flipBusy = false;
+  }, 470);
+}
 function todayNums() { const td = today(), main = DT.filter(x => x.kind === 'daily' && x.date === td && !x.optional); const dn = main.filter(x => x.done).length; return { dn, all: main.length, left: main.length - dn }; }
 // two squares: quote (physical right) · stacked cards (physical left). RTL grid → first child is on the right.
 function hero() {
   const q = S.dima.quote, st = S.dima.streak, d = todayNums(), p = pct(d.dn, d.all), card = UI.dima.card || 0;
   const len = (q?.text || '').length, qs = len <= 26 ? 'q-l' : len <= 64 ? 'q-m' : 'q-s';
-  const quote = q?.text ? `<section class="sq hero-quote glass"><img class="stars" src="img/stars.webp" alt="">
+  const quote = q?.text ? `<section class="sq hero-quote glass">
       <blockquote class="quote ${qs}" ${EDIT ? 'data-q="1"' : ''}>${esc(q.text)}</blockquote>${q.author ? `<div class="src">${esc(q.author)}</div>` : ''}</section>`
-    : `<section class="sq hero-quote glass empty-q"><img class="stars" src="img/stars.webp" alt=""></section>`;
+    : `<section class="sq hero-quote glass empty-q"></section>`;
   const C = 2 * Math.PI * 30;
   const dots = i => `<span class="dots" aria-hidden="true"><i class="${i === 0 ? 'on' : ''}"></i><i class="${i === 1 ? 'on' : ''}"></i></span>`;
   return `<div class="hero">${quote}
     <div class="sq cards-wrap"><button class="cards" data-act="flip" data-card="${card}" aria-label="${esc(t(card ? 'cardToStreak' : 'cardToProgress'))}">
-      <span class="scard edge glass" aria-hidden="true"></span>
-      <span class="scard c2 glass" data-bump="today"><span class="pring" style="--c:${C.toFixed(1)};--o:${(C * (1 - p / 100)).toFixed(1)}">
+      <span class="scard c2 glass" data-bump="today" data-pos="${card ? 'front' : 'back'}"><span class="pring" style="--c:${C.toFixed(1)};--o:${(C * (1 - p / 100)).toFixed(1)}">
           <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30"/><circle class="v" cx="36" cy="36" r="30"/></svg><b class="num">${num(p)}%</b></span>
         <span class="lbl">${T('todayCard')}</span>
         <span class="sub num">${d.all ? esc(t('doneOf', { n: num(d.dn), m: num(d.all) })) : esc(t('noTasks'))}</span>
         <span class="sub2 num">${d.all ? (d.left ? esc(t('leftN', { n: num(d.left) })) : esc(t('allDoneToday'))) : ''}</span>${dots(1)}</span>
-      <span class="scard c1 glass" data-bump="streak"><img class="px orange" src="img/orange.webp" alt="">
+      <span class="scard c1 glass" data-bump="streak" data-pos="${card ? 'back' : 'front'}"><img class="px orange" src="img/orange.webp" alt="">
         <span class="lbl">${T('streak')}</span>
         <span class="val num">${st.cur ? esc(daysAr(st.cur)) : '0'}</span>${st.cur ? '' : `<span class="sub">${T('streakStart')}</span>`}${dots(0)}</span>
     </button></div></div>`;
@@ -832,10 +847,7 @@ async function onClick(e) {
     case 'rtab': UI.mishkah.tab = v; return render();
     case 'archive': UI.mishkah.showArchive = !UI.mishkah.showArchive; return render();
     case 'findMe': return findMe();
-    case 'flip': {
-      UI.dima.card = UI.dima.card ? 0 : 1; b.dataset.card = UI.dima.card;
-      b.setAttribute('aria-label', t(UI.dima.card ? 'cardToStreak' : 'cardToProgress')); return;
-    }
+    case 'flip': return flipCards(b);
     case 'unYes': closeSheet(); return toggleTask(v, true);
     case 'closeSheet': return closeSheet();
     case 'theme': case 'setTheme': {
