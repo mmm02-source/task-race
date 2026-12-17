@@ -16,7 +16,7 @@ const TXT = {
   pwHint: '6 أحرف على الأقل. احفظيها جيدًا؛ لا يوجد بريد لاسترجاعها، والإشراف يستطيع إعادة تعيينها.',
   pwMismatch: 'كلمتا المرور غير متطابقتين',
   avatarTitle: 'اختاري شخصيتك', avatarHint: 'تظهر شخصيتك في ملفك وفي مشكاه، ويمكنك تغييرها لاحقًا.', start: 'ابدئي',
-  secDima: 'ديمة', secMishkah: 'مشكاه', secDimaD: 'عاداتك الخاصة', secMishkahD: 'السباق',
+  secDima: 'ديمة', secMishkah: 'مشكاه', secDimaD: 'جدول المتابعة', secMishkahD: 'مسار الحفظ',
   hello: 'أهلًا {name}', helloSub: 'خطوة صغيرة كل يوم تصنع أثرًا كبيرًا.', day: 'اليوم {d} من {n}',
   quoteLabel: 'رسالة اليوم', streak: 'سلسلة الاستمرار', streakNone: 'ابدئي سلسلتك اليوم', streakCheer: 'فتح الله عليك!',
   pendingTitle: 'مهام الأمس', pendingCloses: 'تُغلق بعد', todayHabits: 'ميثاق اللقاء', weeklyTitle: 'تحدي الأسبوع', bonus: 'مَعين الآي', optional: 'اختياري',
