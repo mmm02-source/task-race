@@ -14,3 +14,12 @@ begin
   if to_regclass('public.quotes') is not null then revoke insert, update, delete on public.quotes from anon, authenticated; end if;
   if to_regclass('public.settings') is not null then revoke update on public.settings from anon, authenticated; end if;
 end $$;
+
+-- 110 (part 2): v3 never reads the v1 tables either, so they are closed for reading too (rows kept, controller via SQL only).
+do $$
+declare t text;
+begin
+  foreach t in array array['tasks', 'completions', 'quotes', 'settings'] loop
+    if to_regclass('public.' || t) is not null then execute format('revoke all on public.%I from anon, authenticated', t); end if;
+  end loop;
+end $$;

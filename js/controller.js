@@ -205,7 +205,7 @@ function tplForm(sec, id) {
 // ════════ ديمة management ════════
 VIEWS.dima = async main => {
   SUB.dima ||= 'tasks';
-  main.innerHTML = `<h1>إدارة ديمة</h1><p class="small muted">القسم الشخصي: عادات ومهام خاصة، سلسلة الاستمرار، رسالة اليوم. لا ترى اللوحة إنجازات أي مشاركة.</p>
+  main.innerHTML = `<h1>إدارة ديمة</h1><p class="small muted">القسم الشخصي: عادات ومهام خاصة، سلسلة الاستمرار، اقتباس اليوم. لا ترى اللوحة إنجازات أي مشاركة.</p>
     ${subnav('dima', [['tasks', 'المهام'], ['msgs', 'رسائل الاحتفال'], ['quotes', 'الاقتباسات']])}<div id="sub"></div>`;
   const s = $('sub');
   if (SUB.dima === 'tasks') return templatesView(s, 'dima');
