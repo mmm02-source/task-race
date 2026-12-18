@@ -40,10 +40,10 @@ const TXT = {
   pairsLockedNote: 'اعتُمدت النتائج فأُغلق تكوين الثنائيات.', pairLocked: 'اعتُمدت النتائج فأُغلق تكوين الثنائيات.',
   wantPair: 'تريدين المشاركة مع ثنائية؟ يمكنكِ تكوين ثنائي في أي وقت، وتبقى نقاطكِ كما هي.', toPair: 'كوّني ثنائيًا', toInd: 'المتابعة فرديًا',
   pairTitle: 'ثنائيتك', createPair: 'أنشئي ثنائيًا', createPairD: 'تحصلين على رمز ترسلينه إلى ثنائيتك.',
-  joinPair: 'انضمي بالرمز', joinPairD: 'أدخلي الرمز الذي أرسلته ثنائيتك.', check: 'تحقّقي',
-  shareCode: 'أرسلي هذا الرمز إلى ثنائيتك', copy: 'نسخ', copied: 'نُسخ الرمز', newCode: 'رمز جديد', cancelPair: 'إلغاء الثنائي',
-  waitingPartner: 'بانتظار انضمام ثنائيتك…', requestFrom: '{name} تطلب أن تكون ثنائيتك', accept: 'قبول', decline: 'رفض',
-  sendRequest: 'إرسال الطلب', waitingAccept: 'أُرسل طلبك. بانتظار موافقة {name}…', withdraw: 'سحب الطلب',
+  joinPair: 'انضمي بالرمز', joinPairD: 'أدخلي الرمز الذي أرسلته ثنائيتك، فتصبحان ثنائيًا مباشرة.', check: 'تحقّقي',
+  shareCode: 'أرسلي هذا الرمز إلى ثنائيتك — عندما تُدخله تصبحان ثنائيًا مباشرة، ويُستخدم الرمز مرة واحدة فقط', copy: 'نسخ', copied: 'نُسخ الرمز', newCode: 'رمز جديد', cancelPair: 'إلغاء الثنائي',
+  waitingPartner: 'بانتظار أن تُدخل ثنائيتك الرمز…', requestFrom: '{name} تطلب أن تكون ثنائيتك', accept: 'قبول', decline: 'رفض',
+  sendRequest: 'انضمّي الآن', joined: 'أصبحتما ثنائيًا!', waitingAccept: 'أُرسل طلبك. بانتظار موافقة {name}…', withdraw: 'سحب الطلب',
   codeOf: 'ثنائي مع {name}', codeBusyNote: 'هناك طلب آخر على هذا الرمز الآن.', partnerToday: 'أنجزت اليوم {n}',
   points: 'نقطة', myPoints: 'نقاطي', rank: 'ترتيبي', compTasks: 'مهامّ مشكاه', compArchive: 'مهامّ مغلقة', noComp: 'لا توجد مهامّ مفتوحة الآن. ترقّبي الجديد!',
   track: 'المضمار', board: 'الترتيب', tabAll: 'الكل', tabInd: 'الفرديات', tabPairs: 'الثنائيات', search: 'ابحثي عن اسم', findMe: 'أين أنا؟',
@@ -887,7 +887,7 @@ async function onClick(e) {
     case 'regen': return run(async () => { await rpc('regenerate_invite'); await loadState(); render(); });
     case 'cancelPair': return run(async () => { await rpc('cancel_pair'); await loadState(); render(); });
     case 'answer': return run(async () => { await rpc('answer_join', { p_accept: v === '1' }); await loadState(); await loadBoard().catch(() => {}); render(); });
-    case 'requestJoin': return run(async () => { await rpc('request_join', { p_code: PAIRUI.code }); PAIRUI = {}; await loadState(); render(); schedule(); });
+    case 'requestJoin': return run(async () => { await rpc('request_join', { p_code: PAIRUI.code }); PAIRUI = {}; await loadState(); await loadBoard().catch(() => {}); render(); schedule(); toast(t('joined')); });
     case 'withdraw': return run(async () => { await rpc('withdraw_request'); await loadState(); render(); });
     case 'copyCode':
       try { await navigator.clipboard.writeText(v); toast(t('copied')); }

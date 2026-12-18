@@ -266,12 +266,12 @@ const msgRow = m => `<form class="glass-light pad row wrap msg-row" data-id="${m
   <button class="btn sm" type="submit">${m.id ? 'حفظ' : 'إضافة'}</button>${m.id ? `<button class="btn ghost sm" type="button" data-act="delMsg" data-v="${m.id}">حذف</button>` : ''}</form>`;
 
 async function quotesView(s) {
-  const [list, shuf] = await Promise.all([rpc('admin_quotes'), rpc('admin_quote_shuffle', { p_on: null })]); DATA.quotes = list;
+  const [list, shuf] = await Promise.all([rpc('admin_quotes'), rpc('admin_quote_shuffle', { p_on: null }).catch(() => null)]); DATA.quotes = list;
   const active = list.filter(q => !q.archived), arch = list.filter(q => q.archived);
   s.innerHTML = `<div class="row wrap" style="justify-content:space-between;margin-top:14px"><h2>مكتبة الاقتباسات</h2>
       <div class="row"><input class="input" type="date" id="qpDay" style="width:170px"><button class="btn secondary sm" data-act="qPreview">معاينة يوم</button></div></div>
     <p class="small muted">يتغير الاقتباس مرة كل يوم (بتوقيت ${esc(tz())}) ويبقى ثابتًا طوال اليوم. الاقتباس المجدول لتاريخ يظهر في ذلك اليوم؛ وباقي الأيام تأخذ الاقتباس المفعّل التالي الأقل استخدامًا حتى تُستخدم كلها، ثم تتكرر (والاقتباسات الجديدة تظهر أولًا). إن لم يوجد اقتباس يُخفى القسم.</p>
-    <div class="glass-light pad row wrap" style="margin:10px 0;align-items:center"><label class="chk grow" style="margin:0"><input type="checkbox" id="qShuf" ${shuf ? 'checked' : ''}> <b>ترتيب عشوائي</b>
+    <div class="glass-light pad row wrap" style="margin:10px 0;align-items:center" ${shuf === null ? 'hidden' : ''}><label class="chk grow" style="margin:0"><input type="checkbox" id="qShuf" ${shuf ? 'checked' : ''}> <b>ترتيب عشوائي</b>
       <span class="small muted">— اقتباس مختلف كل يوم بترتيب عشوائي بدل ترتيب القائمة، ولا يتكرر اقتباس قبل أن تظهر كل الاقتباسات. الاقتباسات المجدولة لتاريخ تبقى في موعدها.</span></label></div>
     <div id="qpOut"></div>
     <details class="glass-light pad" style="margin:12px 0"><summary><b>إضافة عدة اقتباسات دفعة واحدة</b></summary>
