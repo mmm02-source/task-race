@@ -20,6 +20,8 @@ The pre-launch participant reset (owner-authorized, once) is done: from now on n
   «تصفير النتائج» / «حذف جميع المشاركات» in الإعدادات (typed confirmation «احذف», audited). Never call these from code or migrations.
 - Pairs (migration 114): can be formed any time until results are finalized, also by players who joined as individuals;
   points stay per person.
+- Tasks (migration 116): «حذف» / «حذف نهائي» in the controller (typed «احذف») deletes a template, all its instances and every
+  tick on it, then recomputes مشكاه points (`admin_purge_template`). «إيقاف» (deactivate) still keeps records.
 - Visual editor (migration 109): appearance JSON = `day`/`night` colour tokens, `all` (theme-free: `--zoom`, `--fw-title`,
   `--radius`, `--gap`, `--blur`, `--dense`, `--s-*`/`--o-*` image size/opacity), `images` (orange/star/medal/`av-<id>` → site-assets
   URLs only), `fontUrl`. Defaults in CSS = approved design; `{}` = original. Edit markers only exist inside `?edit=1` in the controller iframe.

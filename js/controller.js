@@ -146,7 +146,8 @@ async function templatesView(main, sec) {
     <td>${esc(KIND[t.kind].split(' (')[0])}</td><td class="num">${esc(t.kind === 'bonus' ? fmtDT(t.opens_at) + ' ← ' + fmtDT(t.closes_at) : fmtD(t.start_date) + (t.end_date ? ' – ' + fmtD(t.end_date) : (t.kind === 'daily' ? ' – حتى النهاية' : '')))}</td>
     ${sec === 'mishkah' ? `<td class="num">${num(t.points)} / ${num(t.late_points ?? 5)}</td><td class="num">${num(t.completions)}</td>` : `<td>${t.optional || t.kind === 'bonus' ? 'اختيارية' : t.counts_streak ? 'تُحسب في السلسلة' : 'لا تُحسب'}</td>`}
     <td class="num">${num(t.released)}/${num(t.instances)}</td><td>${t.active ? 'مفعّلة' : 'متوقفة'}</td>
-    <td><button class="btn secondary sm" data-act="editTpl" data-sec="${sec}" data-v="${t.id}">تعديل</button></td></tr>`).join('');
+    <td class="row"><button class="btn secondary sm" data-act="editTpl" data-sec="${sec}" data-v="${t.id}">تعديل</button>
+      <button class="btn ghost sm danger" data-act="purgeTpl" data-v="${t.id}" data-n="${esc(t.title)}">حذف</button></td></tr>`).join('');
   main.insertAdjacentHTML('beforeend', `<div class="row" style="justify-content:space-between;margin-top:14px"><h2>${sec === 'dima' ? 'المهام والعادات الشخصية' : 'مهام المسابقة'}</h2>
     <button class="btn sm" data-act="editTpl" data-sec="${sec}" data-v="">+ مهمة جديدة</button></div>
     <p class="small muted">${sec === 'dima' ? 'تُنشأ نسخة خاصة لكل مشاركة. يمكن جدولة عادات متدرجة: عادة أ من الأسبوع الأول، ثم ب من الأسبوع الثاني… وتبقى السابقة مستمرة حتى تاريخ انتهائها.' : 'النقاط تُحسب في مشكاه فقط ولا تؤثر في ديمة. مهام الحفظ: اختاري «أسبوعية» وتاريخ بداية يوم أربعاء — تُفتح الأربعاء 00:00 بتوقيت مكة، وتُحسب كاملة حتى الثلاثاء 11:59 م، ثم تبقى متاحة بنقاط التأخير حتى الموعد النهائي للمسابقة. تعديل النقاط يغيّر المهام القادمة فقط.'}</p>
@@ -176,7 +177,8 @@ function tplForm(sec, id) {
       <label class="chk"><input type="checkbox" name="active" ${t.active ? 'checked' : ''}> مفعّلة</label>
       ${released ? '<p class="note">صدرت نسخ من هذه المهمة: تعديلها يغيّر النسخ القادمة فقط، والسجلات السابقة تبقى كما هي.</p>' : ''}
       <div class="row"><button class="btn" type="submit">حفظ</button><button class="btn ghost" type="button" data-act="closeModal">إلغاء</button>
-      ${id ? `<button class="btn secondary sm" type="button" data-act="delTpl" data-sec="${sec}" data-v="${id}" style="margin-inline-start:auto">${released ? 'إيقاف' : 'حذف'}</button>` : ''}</div><div id="tfMsg"></div></form>`);
+      ${id ? `<button class="btn secondary sm" type="button" data-act="delTpl" data-sec="${sec}" data-v="${id}" style="margin-inline-start:auto">${released ? 'إيقاف' : 'حذف'}</button>
+        <button class="btn ghost sm danger" type="button" data-act="purgeTpl" data-v="${id}" data-n="${esc(t.title)}">حذف نهائي</button>` : ''}</div><div id="tfMsg"></div></form>`);
   const f = $('tf'), sync = () => { const b = f.kind.value === 'bonus'; f.querySelector('.k-dw').hidden = b; f.querySelector('.k-b').hidden = !b; };
   f.kind.addEventListener('change', sync); sync();
   f.addEventListener('submit', async ev => {
@@ -570,6 +572,11 @@ document.addEventListener('click', async e => {
     case 'editTpl': return tplForm(b.dataset.sec, v);
     case 'delTpl': if (!confirm('تأكيد؟ المهام التي صدرت تُوقف فقط وتبقى سجلاتها.')) return;
       return go(async () => { const r = await rpc('admin_delete_template', { p_id: +v }); closeModal(); toast(r === 'stopped' ? 'أُوقفت المهمة (السجلات محفوظة)' : 'حُذفت المهمة'); showTab(TAB); });
+    case 'purgeTpl': {
+      const typed = prompt(`حذف «${b.dataset.n}» نهائيًا؟\nتختفي من قوائم كل المشاركات (اليوم والسابق والقادم)، وتُحذف إنجازاتهن عليها، وتُخصم نقاطها في مشكاه.\nلا يمكن التراجع. للتأكيد اكتبي كلمة: احذف`);
+      if (typed == null) return; if (typed.trim() !== 'احذف') return toast('لم يُحذف شيء: كلمة التأكيد غير صحيحة', true);
+      return go(async () => { await rpc('admin_purge_template', { p_id: +v, p_confirm: 'احذف' }); closeModal(); toast('حُذفت المهمة نهائيًا'); showTab(TAB); });
+    }
     case 'editAch': return achForm(v);
     case 'delAch': if (!confirm('تأكيد؟ الإنجاز الذي حصلت عليه مشاركات يُخفى فقط.')) return;
       return go(async () => { const r = await rpc('admin_delete_achievement', { p_id: +v }); closeModal(); toast(r === 'hidden' ? 'أُخفي الإنجاز' : 'حُذف الإنجاز'); showTab(TAB); });
