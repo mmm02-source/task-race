@@ -22,6 +22,9 @@ The pre-launch participant reset (owner-authorized, once) is done: from now on n
   points stay per person.
 - Tasks (migration 116): «حذف» / «حذف نهائي» in the controller (typed «احذف») deletes a template, all its instances and every
   tick on it, then recomputes مشكاه points (`admin_purge_template`). «إيقاف» (deactivate) still keeps records.
+- Pairs (migration 118): no accept step — entering the partner's code pairs both at once and the code becomes 'used'.
+- Quotes (migration 117): rounds — every rotation quote once per round (`use_offset` + uses); a new/re-enabled quote joins the
+  current round once. «ترتيب عشوائي» (`game_config.quote_shuffle`) = stable per-day random order inside each round.
 - Visual editor (migration 109): appearance JSON = `day`/`night` colour tokens, `all` (theme-free: `--zoom`, `--fw-title`,
   `--radius`, `--gap`, `--blur`, `--dense`, `--s-*`/`--o-*` image size/opacity), `images` (orange/star/medal/`av-<id>` → site-assets
   URLs only), `fontUrl`. Defaults in CSS = approved design; `{}` = original. Edit markers only exist inside `?edit=1` in the controller iframe.
