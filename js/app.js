@@ -10,14 +10,14 @@
 
 // ── texts (the controller can override any key from the visual editor; published via site_config.content) ──
 const TXT = {
-  announce: '',   // competition announcement shown at the top of مشكاه (empty = hidden)
+  announce: '',   // competition announcement shown at the top of مشكاة (empty = hidden)
   small: 'جدول', big: 'ديمة', appName: 'ديمة', tagline: 'فاستبقوا الخيرات',
   login: 'دخول', signup: 'حساب جديد', username: 'اسم المستخدم', password: 'كلمة المرور', password2: 'أعيدي كتابة كلمة المرور',
   invite: 'رمز الدعوة', loginBtn: 'ادخلي', signupBtn: 'أنشئي حسابك', regClosed: 'التسجيل مغلق حاليًا.',
   pwHint: '6 أحرف على الأقل. احفظيها جيدًا؛ لا يوجد بريد لاسترجاعها، والإشراف يستطيع إعادة تعيينها.',
   pwMismatch: 'كلمتا المرور غير متطابقتين',
-  avatarTitle: 'اختاري شخصيتك', avatarHint: 'تظهر شخصيتك في ملفك وفي مشكاه، ويمكنك تغييرها لاحقًا.', start: 'ابدئي',
-  secDima: 'ديمة', secMishkah: 'مشكاه', secDimaD: 'جدول المتابعة', secMishkahD: 'مسار الحفظ',
+  avatarTitle: 'اختاري شخصيتك', avatarHint: 'تظهر شخصيتك في ملفك وفي مشكاة، ويمكنك تغييرها لاحقًا.', start: 'ابدئي',
+  secDima: 'ديمة', secMishkah: 'مشكاة', secDimaD: 'جدول المتابعة', secMishkahD: 'مسار الحفظ',
   hello: 'أهلًا {name}', helloSub: 'خطوة صغيرة كل يوم تصنع أثرًا كبيرًا.', day: 'اليوم {d} من {n}',
   quoteLabel: 'رسالة اليوم', streak: 'سلسلة الاستمرار', streakNone: 'ابدئي سلسلتك اليوم', streakCheer: 'فتح الله عليك!',
   pendingTitle: 'مهام الأمس', pendingCloses: 'تُغلق بعد', todayHabits: 'ميثاق اللقاء', weeklyTitle: 'تحدي الأسبوع', bonus: 'مَعين الآي', optional: 'اختياري',
@@ -35,7 +35,7 @@ const TXT = {
   uncheckTitle: 'إلغاء تحديد المهمة؟', uncheckLate: 'ستُحذف {a} نقاط، وإعادة التحديد بعد الموعد تمنحك {l} نقاط فقط.', uncheckYes: 'إلغاء التحديد', keep: 'إبقاؤها', provisional: '{n} ما زالت مفتوحة',
   finalNote: 'النِّسب تشمل المهام التي صدرت فقط؛ المهام المفتوحة قد تتغير حتى تُغلق.',
   achTitle: 'خزانة الإنجازات', achLocked: 'مقفل', achSoon: 'تُضاف الإنجازات قريبًا.', unlockedOn: 'حصلتِ عليه في {date}', newAch: 'إنجاز جديد!',
-  mJoinTitle: 'أهلًا بكِ في مشكاه', mJoinD: 'مشكاه سباقٌ مشترك: مهامٌّ بنقاط، ومضمار، وترتيب. اختاري طريقة مشاركتك.',
+  mJoinTitle: 'أهلًا بكِ في مشكاة', mJoinD: 'مشكاة مسار الحفظ وسباقٌ مشترك: مهامٌّ بنقاط، ومضمار، وترتيب. اختاري طريقة مشاركتك.',
   modeInd: 'فردي', modeIndD: 'تتقدمين في السباق وحدك.', modePair: 'ثنائي', modePairD: 'تتسابقين مع ثنائيتك في مسار واحد، ولكلٍّ منكما نقاطها.',
   pairsLockedNote: 'اعتُمدت النتائج فأُغلق تكوين الثنائيات.', pairLocked: 'اعتُمدت النتائج فأُغلق تكوين الثنائيات.',
   wantPair: 'تريدين المشاركة مع ثنائية؟ يمكنكِ تكوين ثنائي في أي وقت، وتبقى نقاطكِ كما هي.', toPair: 'كوّني ثنائيًا', toInd: 'المتابعة فرديًا',
@@ -45,14 +45,14 @@ const TXT = {
   waitingPartner: 'بانتظار أن تُدخل ثنائيتك الرمز…', requestFrom: '{name} تطلب أن تكون ثنائيتك', accept: 'قبول', decline: 'رفض',
   sendRequest: 'انضمّي الآن', joined: 'أصبحتما ثنائيًا!', waitingAccept: 'أُرسل طلبك. بانتظار موافقة {name}…', withdraw: 'سحب الطلب',
   codeOf: 'ثنائي مع {name}', codeBusyNote: 'هناك طلب آخر على هذا الرمز الآن.', partnerToday: 'أنجزت اليوم {n}',
-  points: 'نقطة', myPoints: 'نقاطي', rank: 'ترتيبي', compTasks: 'مهامّ مشكاه', compArchive: 'مهامّ مغلقة', noComp: 'لا توجد مهامّ مفتوحة الآن. ترقّبي الجديد!',
+  points: 'نقطة', myPoints: 'نقاطي', rank: 'ترتيبي', compTasks: 'مهامّ مشكاة', compArchive: 'مهامّ مغلقة', noComp: 'لا توجد مهامّ مفتوحة الآن. ترقّبي الجديد!',
   track: 'المضمار', board: 'الترتيب', tabAll: 'الكل', tabInd: 'الفرديات', tabPairs: 'الثنائيات', search: 'ابحثي عن اسم', findMe: 'أين أنا؟',
   start_: 'البداية', finish: 'خط النهاية', avgPts: 'متوسط', noOne: 'لا يوجد أحد بعد.',
   preTitle: 'يبدأ السباق بعد', preNote: 'جهّزي شخصيتك وثنائيتك؛ تظهر المهام عند البداية.',
-  graceNote: 'انتهت أيام السباق. يمكنك إكمال المهام المفتوحة حتى {date}.', endNote: 'انتهى سباق مشكاه! شكرًا لمشاركتك، وتقبّل الله منا ومنكِ.',
+  graceNote: 'انتهت أيام السباق. يمكنك إكمال المهام المفتوحة حتى {date}.', endNote: 'انتهى سباق مشكاة! شكرًا لمشاركتك، وتقبّل الله منا ومنكِ.',
   pausedNote: 'الموقع متوقف مؤقتًا. ستُمدَّد المواعيد عند الاستئناف.', maintNote: 'الموقع في صيانة قصيرة. يمكنك التصفح، والحفظ متوقف مؤقتًا.',
   profile: 'حسابي', back: 'رجوع', save: 'حفظ', done: 'تم', editProfile: 'تعديل الاسم والشخصية', nameLabel: 'الاسم الظاهر',
-  theme: 'المظهر', night: 'ليلي', dayMode: 'نهاري', logout: 'تسجيل الخروج', modeLabel: 'المشاركة في مشكاه', notJoined: 'لم تنضمي بعد',
+  theme: 'المظهر', night: 'ليلي', dayMode: 'نهاري', logout: 'تسجيل الخروج', modeLabel: 'المشاركة في مشكاة', notJoined: 'لم تنضمي بعد',
   offline: 'لا يوجد اتصال — ستُحفظ تغييراتك عند عودة الإنترنت', unsavedN: '{n} تغييرات بانتظار الحفظ',
   adminTitle: 'حساب الإشراف', adminNote: 'هذا حساب إشراف. افتحي لوحة التحكم من الرابط الخاص بها.',
   loadFail: 'تعذّر الاتصال بالخادم.', retry: 'إعادة المحاولة', loading: 'جارٍ التحميل…'
@@ -65,7 +65,7 @@ const ERR = {
   code_invalid: 'الرمز غير صحيح', code_used: 'هذا الرمز لم يعد صالحًا', code_cancelled: 'أُلغي هذا الرمز', code_busy: 'هناك طلب آخر على هذا الرمز، حاولي لاحقًا',
   own_code: 'هذا رمزك أنتِ', no_pending_pair: 'لا يوجد ثنائي قيد الانتظار', no_request: 'لا يوجد طلب', pair_full: 'الثنائي مكتمل',
   partner_already_paired: 'انضمّت هذه اللاعبة إلى ثنائي آخر', leave_pair_first: 'ألغي الثنائي أولًا', no_avatar: 'اختاري شخصية أولًا',
-  not_joined: 'انضمي إلى مشكاه أولًا', maintenance: 'الموقع في صيانة قصيرة، حاولي بعد قليل', game_paused: 'الموقع متوقف مؤقتًا', game_finalized: 'انتهى سباق مشكاه',
+  not_joined: 'انضمي إلى مشكاة أولًا', maintenance: 'الموقع في صيانة قصيرة، حاولي بعد قليل', game_paused: 'الموقع متوقف مؤقتًا', game_finalized: 'انتهى سباق مشكاة',
   task_not_found: 'المهمة غير موجودة', task_not_open: 'لم تُفتح هذه المهمة بعد', task_closed: 'أُغلقت هذه المهمة',
   account_disabled: 'هذا الحساب موقوف، تواصلي مع الإشراف', no_profile: 'الحساب غير موجود', network: 'تعذّر الاتصال. تحقّقي من الإنترنت'
 };

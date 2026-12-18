@@ -99,7 +99,7 @@ async function afterLogin() {
 }
 
 // ── app shell ──
-const TABS = [['overview', 'نظرة عامة'], ['dima', 'إدارة ديمة'], ['mishkah', 'إدارة مشكاه'], ['look', 'المظهر والمحتوى'], ['settings', 'الإعدادات والاستعادة']];
+const TABS = [['overview', 'نظرة عامة'], ['dima', 'إدارة ديمة'], ['mishkah', 'إدارة مشكاة'], ['look', 'المظهر والمحتوى'], ['settings', 'الإعدادات والاستعادة']];
 function renderApp() {
   root.innerHTML = `<div class="ctl-shell"><aside class="ctl-side glass"><div class="brand-mini"><span>ديمة</span> <b>الإشراف</b></div>
     <nav>${TABS.map(([k, l]) => `<button data-act="tab" data-v="${k}" aria-current="${TAB === k ? 'page' : 'false'}">${l}</button>`).join('')}</nav>
@@ -124,8 +124,8 @@ VIEWS.overview = async main => {
   const card = (v, l) => `<div class="stat glass"><b>${typeof v === 'number' ? num(v) : esc(v)}</b><span>${l}</span></div>`;
   main.innerHTML = `<h1>نظرة عامة</h1><p class="muted small">اليوم ${esc(fmtD(o.today))} · الحالة: ${esc(st)}${o.config.paused_since ? ' · متوقف مؤقتًا' : ''}${o.config.maintenance ? ' · صيانة' : ''}</p>
     <h2 class="h">التسجيل</h2><div class="stat-grid">${card(o.players, 'حسابات')}${card(o.newToday, 'تسجيلات اليوم')}${card(o.activeToday, 'نشطات اليوم')}${card(o.onboarded, 'أكملن البداية')}${card(o.disabled, 'موقوفة')}</div>
-    <h2 class="h">مشكاه</h2><div class="stat-grid">${card(o.participants, 'مشاركات')}${card(o.individuals, 'فرديات')}${card(o.pairsConfirmed, 'ثنائيات مؤكدة')}${card(o.pairsPending, 'ثنائيات بانتظار')}</div>
-    <h2 class="h">الجدولة</h2><div class="grid2">${['dima', 'mishkah'].map(s => `<div class="glass pad"><h3>${s === 'dima' ? 'ديمة' : 'مشكاه'}</h3>
+    <h2 class="h">مشكاة</h2><div class="stat-grid">${card(o.participants, 'مشاركات')}${card(o.individuals, 'فرديات')}${card(o.pairsConfirmed, 'ثنائيات مؤكدة')}${card(o.pairsPending, 'ثنائيات بانتظار')}</div>
+    <h2 class="h">الجدولة</h2><div class="grid2">${['dima', 'mishkah'].map(s => `<div class="glass pad"><h3>${s === 'dima' ? 'ديمة' : 'مشكاة'}</h3>
       <p class="small">قوالب: ${num(sch(s).templates)} · صدرت: ${num(sch(s).released)} · مفتوحة الآن: ${num(sch(s).open)} · قادمة: ${num(sch(s).upcoming)}</p>
       <p class="small muted">آخر تاريخ مجدول: ${esc(fmtD(sch(s).lastDate))}${sch(s).nextOpen ? ` · التالي: ${esc(fmtDT(new Date(sch(s).nextOpen).toISOString()))}` : ''}</p>
       ${!sch(s).upcoming && o.state !== 'completed' ? '<p class="note">لا توجد مهام مجدولة قادمة في هذا القسم.</p>' : ''}</div>`).join('')}</div>
@@ -136,7 +136,7 @@ VIEWS.overview = async main => {
     <p class="tiny faint" style="margin-top:20px">لا تعرض هذه اللوحة أي نشاط شخصي من قسم ديمة لأي مشاركة؛ قاعدة البيانات لا توفر ذلك.</p>`;
 };
 
-// ════════ templates (tasks) — shared by ديمة and مشكاه ════════
+// ════════ templates (tasks) — shared by ديمة and مشكاة ════════
 // the next Wednesday (new memorization tasks open every Wednesday 00:00 in the game time zone)
 function nextWed() { const d = new Date(Date.now() + 864e5); while (d.getUTCDay() !== 3) d.setUTCDate(d.getUTCDate() + 1); const s = d.toISOString().slice(0, 10); return s < CFG.game.start ? (() => { const x = new Date(CFG.game.start + 'T12:00:00Z'); while (x.getUTCDay() !== 3) x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); })() : s; }
 const KIND = { daily: 'يومية (تُفتح 48 ساعة)', weekly: 'أسبوعية (7 أيام)', bonus: 'لمرة واحدة بموعد فتح وإغلاق' };
@@ -150,7 +150,7 @@ async function templatesView(main, sec) {
       <button class="btn ghost sm danger" data-act="purgeTpl" data-v="${t.id}" data-n="${esc(t.title)}">حذف</button></td></tr>`).join('');
   main.insertAdjacentHTML('beforeend', `<div class="row" style="justify-content:space-between;margin-top:14px"><h2>${sec === 'dima' ? 'المهام والعادات الشخصية' : 'مهام المسابقة'}</h2>
     <button class="btn sm" data-act="editTpl" data-sec="${sec}" data-v="">+ مهمة جديدة</button></div>
-    <p class="small muted">${sec === 'dima' ? 'تُنشأ نسخة خاصة لكل مشاركة. يمكن جدولة عادات متدرجة: عادة أ من الأسبوع الأول، ثم ب من الأسبوع الثاني… وتبقى السابقة مستمرة حتى تاريخ انتهائها.' : 'النقاط تُحسب في مشكاه فقط ولا تؤثر في ديمة. مهام الحفظ: اختاري «أسبوعية» وتاريخ بداية يوم أربعاء — تُفتح الأربعاء 00:00 بتوقيت مكة، وتُحسب كاملة حتى الثلاثاء 11:59 م، ثم تبقى متاحة بنقاط التأخير حتى الموعد النهائي للمسابقة. تعديل النقاط يغيّر المهام القادمة فقط.'}</p>
+    <p class="small muted">${sec === 'dima' ? 'تُنشأ نسخة خاصة لكل مشاركة. يمكن جدولة عادات متدرجة: عادة أ من الأسبوع الأول، ثم ب من الأسبوع الثاني… وتبقى السابقة مستمرة حتى تاريخ انتهائها.' : 'النقاط تُحسب في مشكاة فقط ولا تؤثر في ديمة. مهام الحفظ: اختاري «أسبوعية» وتاريخ بداية يوم أربعاء — تُفتح الأربعاء 00:00 بتوقيت مكة، وتُحسب كاملة حتى الثلاثاء 11:59 م، ثم تبقى متاحة بنقاط التأخير حتى الموعد النهائي للمسابقة. تعديل النقاط يغيّر المهام القادمة فقط.'}</p>
     <div class="table-wrap glass-light"><table><thead><tr><th>العنوان</th><th>النوع</th><th>المواعيد</th>${sec === 'mishkah' ? '<th>النقاط (في الموعد / متأخرة)</th><th>إنجازات</th>' : '<th>السلسلة</th>'}<th>صدرت</th><th>الحالة</th><th></th></tr></thead>
     <tbody>${rows || '<tr><td colspan="8" class="center muted">لا توجد مهام بعد.</td></tr>'}</tbody></table></div>
     <details class="glass-light pad" style="margin-top:14px"><summary><b>معاينة الجدول القادم</b> <span class="tiny muted">(ماذا سيظهر في كل يوم)</span></summary>
@@ -161,7 +161,7 @@ async function templatesView(main, sec) {
 function tplForm(sec, id) {
   const t = (DATA['tpl_' + sec] || []).find(x => x.id === +id) || { kind: sec === 'mishkah' ? 'weekly' : 'daily', start_date: sec === 'mishkah' ? nextWed() : CFG.game.start, end_date: sec === 'mishkah' ? nextWed() : '', points: 10, late_points: 5, active: true, counts_streak: true, optional: false, sort: 0 };
   const released = t.released > 0;
-  modal(`<h2>${id ? 'تعديل مهمة' : 'مهمة جديدة'} · ${sec === 'dima' ? 'ديمة' : 'مشكاه'}</h2>
+  modal(`<h2>${id ? 'تعديل مهمة' : 'مهمة جديدة'} · ${sec === 'dima' ? 'ديمة' : 'مشكاة'}</h2>
     <form id="tf" class="form">
       <label>العنوان<input class="input" name="title" maxlength="120" required value="${esc(t.title || '')}"></label>
       <label>الوصف<textarea class="input" name="description" maxlength="1000" rows="2">${esc(t.description || '')}</textarea></label>
@@ -293,10 +293,10 @@ const quoteRow = (q, i, n) => `<form class="glass-light pad quote-row" data-id="
     ${q.id ? `<button class="btn ghost sm" type="button" data-act="${q.archived ? 'qRestore' : 'qDel'}" data-v="${q.id}">${q.archived ? 'استعادة' : 'حذف / أرشفة'}</button>` : ''}</div>
   ${q.id ? `<div class="tiny faint">استُخدم ${num(q.used)} مرة${q.lastUsed ? ' · آخر مرة ' + esc(fmtD(q.lastUsed)) : ''}</div>` : ''}</form>`;
 
-// ════════ مشكاه management ════════
+// ════════ مشكاة management ════════
 VIEWS.mishkah = async main => {
   SUB.mishkah ||= 'tasks';
-  main.innerHTML = `<h1>إدارة مشكاه</h1><p class="small muted">المسابقة المشتركة: مهام بنقاط، المشاركات، الثنائيات، الترتيب.</p>
+  main.innerHTML = `<h1>إدارة مشكاة</h1><p class="small muted">المسابقة المشتركة: مهام بنقاط، المشاركات، الثنائيات، الترتيب.</p>
     ${subnav('mishkah', [['tasks', 'مهام المسابقة'], ['players', 'المشاركات'], ['pairs', 'الثنائيات'], ['rank', 'الترتيب والنتائج']])}<div id="sub"></div>`;
   const s = $('sub');
   if (SUB.mishkah === 'tasks') return templatesView(s, 'mishkah');
@@ -310,7 +310,7 @@ async function playersView(s) {
   s.innerHTML = `<div class="row wrap" style="justify-content:space-between;margin-top:14px"><h2>كل الحسابات (${num(list.length)})</h2>
     <input class="input" id="pSearch" placeholder="بحث بالاسم" style="max-width:240px"></div>
     <p class="small muted">بيانات الحساب والمسابقة فقط. نسيت إحداهن كلمة المرور؟ «كلمة مرور جديدة» ثم أرسليها لها بنفسك.</p>
-    <div class="table-wrap glass-light"><table><thead><tr><th></th><th>الاسم</th><th>مشكاه</th><th>النقاط</th><th>الثنائية</th><th>آخر نشاط</th><th></th></tr></thead><tbody id="pRows">${playerRows(list)}</tbody></table></div>`;
+    <div class="table-wrap glass-light"><table><thead><tr><th></th><th>الاسم</th><th>مشكاة</th><th>النقاط</th><th>الثنائية</th><th>آخر نشاط</th><th></th></tr></thead><tbody id="pRows">${playerRows(list)}</tbody></table></div>`;
   $('pSearch').addEventListener('input', e => { const q = e.target.value.trim(); $('pRows').innerHTML = playerRows(list.filter(p => !q || p.name.includes(q) || p.username.includes(q))); });
 }
 const playerRows = list => list.map(p => `<tr class="${p.disabled ? 'off' : ''}"><td><img class="av-s" src="${esc(avUrl(p.avatar))}" alt=""></td>
@@ -335,7 +335,7 @@ async function rankView(s) {
   s.innerHTML = `<div class="row wrap" style="justify-content:space-between;margin-top:14px"><h2>الترتيب الحالي</h2>
     <div class="row"><button class="btn secondary sm" data-act="csv">تنزيل CSV</button>
     ${o.config.finalized_at ? `<button class="btn ghost sm" data-act="finalize" data-v="0">إعادة فتح المسابقة</button>` : `<button class="btn sm" data-act="finalize" data-v="1">اعتماد النتائج النهائية</button>`}</div></div>
-    <p class="small muted">${o.config.finalized_at ? 'اعتُمدت النتائج في ' + esc(fmtDT(o.config.finalized_at)) + '. قسم ديمة يبقى يعمل.' : 'الاعتماد يجمّد مهام مشكاه ويحفظ لقطة للترتيب؛ لا يمس أي تقدم شخصي في ديمة.'}</p>
+    <p class="small muted">${o.config.finalized_at ? 'اعتُمدت النتائج في ' + esc(fmtDT(o.config.finalized_at)) + '. قسم ديمة يبقى يعمل.' : 'الاعتماد يجمّد مهام مشكاة ويحفظ لقطة للترتيب؛ لا يمس أي تقدم شخصي في ديمة.'}</p>
     <div class="table-wrap glass-light"><table><thead><tr><th>#</th><th></th><th>الاسم</th><th>الطريقة</th><th>النقاط</th></tr></thead><tbody>
     ${rows.map((r, i) => `<tr><td class="num">${num(i + 1)}</td><td><img class="av-s" src="${esc(avUrl(r.avatar))}" alt=""></td><td>${esc(r.name)}</td><td>${r.pair ? 'ثنائي' : 'فردي'}</td><td class="num">${num(r.points)}</td></tr>`).join('') || '<tr><td colspan="5" class="center muted">لا يوجد مشاركات.</td></tr>'}</tbody></table></div>`;
   DATA.rankRows = rows;
@@ -366,7 +366,7 @@ function drawLook(main) {
   main.innerHTML = `<h1>المظهر والمحتوى</h1><p class="small muted">اضغطي على أي نص أو صورة عليها ✎ في المعاينة لتعديلها. التعديلات مسودة أولًا ولا تظهر للمشاركات إلا بعد «نشر». المظهر لا يغيّر أي قاعدة في اللعبة أو الأمان.</p>
     <div class="editor">
       <div class="ed-preview glass-light"><div class="row wrap ed-bar">
-        <div class="seg sm-seg" data-n="4" data-i="${['dima', 'mishkah', 'profile', 'auth'].indexOf(EDITOR.screen || 'dima')}"><span class="seg-ind"></span>${[['dima', 'ديمة'], ['mishkah', 'مشكاه'], ['profile', 'الحساب'], ['auth', 'الدخول']].map(([k, l]) => `<button data-act="edScreen" data-v="${k}" aria-pressed="${(EDITOR.screen || 'dima') === k}">${l}</button>`).join('')}</div>
+        <div class="seg sm-seg" data-n="4" data-i="${['dima', 'mishkah', 'profile', 'auth'].indexOf(EDITOR.screen || 'dima')}"><span class="seg-ind"></span>${[['dima', 'ديمة'], ['mishkah', 'مشكاة'], ['profile', 'الحساب'], ['auth', 'الدخول']].map(([k, l]) => `<button data-act="edScreen" data-v="${k}" aria-pressed="${(EDITOR.screen || 'dima') === k}">${l}</button>`).join('')}</div>
         <div class="seg sm-seg" data-n="2" data-i="${EDITOR.width === 390 ? 0 : 1}"><span class="seg-ind"></span><button data-act="edWidth" data-v="390" aria-pressed="${EDITOR.width === 390}">جوال</button><button data-act="edWidth" data-v="1100" aria-pressed="${EDITOR.width !== 390}">حاسوب</button></div>
         <div class="seg sm-seg" data-n="2" data-i="${EDITOR.theme === 'day' ? 0 : 1}"><span class="seg-ind"></span><button data-act="edTheme" data-v="day" aria-pressed="${EDITOR.theme === 'day'}">نهاري</button><button data-act="edTheme" data-v="night" aria-pressed="${EDITOR.theme === 'night'}">ليلي</button></div>
         <label class="chk"><input type="checkbox" id="edPlain" ${EDITOR.plain ? 'checked' : ''}> معاينة كمشاركة</label>
@@ -443,7 +443,7 @@ function editField(key, value) {
   const def = TEXTS[key] ?? '', cur = DATA.draft.content[key] ?? def;
   $('edField').innerHTML = `<div class="tiny faint" dir="ltr">${esc(key)}</div><textarea class="input" id="edText" rows="3" maxlength="400">${esc(cur)}</textarea>
     ${/\{\w+\}/.test(def) ? `<p class="tiny muted">احتفظي بالكلمات بين القوسين { } كما هي: ${esc((def.match(/\{\w+\}/g) || []).join(' '))}</p>` : ''}
-    ${key === 'announce' ? '<p class="tiny muted">إعلان يظهر أعلى صفحة مشكاه. اتركيه فارغًا لإخفائه.</p>' : ''}
+    ${key === 'announce' ? '<p class="tiny muted">إعلان يظهر أعلى صفحة مشكاة. اتركيه فارغًا لإخفائه.</p>' : ''}
     <p class="tiny muted">الأصلي: ${esc(def || '(فارغ)')}</p><button class="btn ghost sm" data-act="resetText">إرجاع النص الأصلي</button>`;
   $('edText').addEventListener('input', e => { DATA.draft.content[key] = e.target.value; changed(); });
   $('edText').focus();
@@ -472,10 +472,10 @@ VIEWS.settings = async main => {
       <label>آخر يوم تصدر فيه المهام (لتمديد اللعبة)<input class="input" type="date" name="last_release_date" value="${esc(c.last_release_date)}"></label></div>
       <label>المنطقة الزمنية<input class="input" name="timezone" value="${esc(c.timezone)}" dir="ltr" ${started ? 'disabled' : ''}></label>
       ${started ? '<p class="tiny muted">بدأ النشاط، لذلك أُقفلت البداية والمنطقة الزمنية حفاظًا على السجلات. يمكن التمديد في أي وقت دون فقدان أي سجل.</p>' : ''}
-      <p class="tiny muted">مهلة الإكمال بعد آخر يوم تنتهي في ${esc(fmtDT(new Date(o.finalClose).toISOString()))}. ديمة ومشكاه تُجدولان كلٌّ بمهامها؛ يمكن أن تنتهي مشكاه وتبقى ديمة مستمرة.</p>
+      <p class="tiny muted">مهلة الإكمال بعد آخر يوم تنتهي في ${esc(fmtDT(new Date(o.finalClose).toISOString()))}. ديمة ومشكاة تُجدولان كلٌّ بمهامها؛ يمكن أن تنتهي مشكاة وتبقى ديمة مستمرة.</p>
       <button class="btn sm" type="submit">حفظ المواعيد</button><div id="cfMsg"></div></form></section>
     <section class="glass pad"><h2>المضمار</h2>
-      <p class="small muted">عدد النقاط اللازمة للوصول إلى خط النهاية في مشكاه. اتركيه فارغًا ليُحسب تلقائيًا من مجموع نقاط مهام مشكاه المجدولة حاليًا (الآن: ${num(CFG?.track?.auto ?? 0)}).</p>
+      <p class="small muted">عدد النقاط اللازمة للوصول إلى خط النهاية في مشكاة. اتركيه فارغًا ليُحسب تلقائيًا من مجموع نقاط مهام مشكاة المجدولة حاليًا (الآن: ${num(CFG?.track?.auto ?? 0)}).</p>
       <form id="trf" class="row wrap"><input class="input" type="number" name="pts" min="1" max="100000" placeholder="تلقائي" value="${c.track_points ?? ''}" style="width:140px">
         <button class="btn sm" type="submit">حفظ</button><span class="small muted">خط النهاية الحالي: ${num(CFG?.track?.max ?? 0)} نقطة</span></form></section>
     <section class="glass pad"><h2>التسجيل</h2><div class="row wrap">${[['open', 'مفتوح'], ['invite', 'برمز دعوة'], ['closed', 'مغلق']].map(([k, l]) => `<button class="btn ${c.registration_mode === k ? '' : 'secondary'} sm" data-act="regMode" data-v="${k}">${l}</button>`).join('')}</div>
@@ -496,7 +496,7 @@ VIEWS.settings = async main => {
       <p class="tiny muted">الإيقاف المؤقت يوقف الحفظ في القسمين، وعند الاستئناف تُمدَّد كل مهمة مفتوحة بمدة التوقف.</p></section>
     <section class="glass pad"><h2>النسخ الاحتياطي والاستعادة</h2>
       <p class="small">لا شيء في هذه اللوحة يحذف حسابًا أو سجلًا أو نقاطًا. المهام التي صدرت تُوقف ولا تُحذف، والاقتباسات المستخدمة تُؤرشف، والإصدارات المنشورة للمظهر قابلة للاستعادة.</p>
-      <p class="small muted">قاعدة البيانات على خطة Supabase المجانية: النسخ الاحتياطية اليومية التلقائية ليست ضمنها، لذلك يُنصح بتنزيل الترتيب (CSV) أسبوعيًا من «إدارة مشكاه ← الترتيب». التغييرات البنيوية تمر بملفات ترحيل محفوظة في المستودع.</p></section>
+      <p class="small muted">قاعدة البيانات على خطة Supabase المجانية: النسخ الاحتياطية اليومية التلقائية ليست ضمنها، لذلك يُنصح بتنزيل الترتيب (CSV) أسبوعيًا من «إدارة مشكاة ← الترتيب». التغييرات البنيوية تمر بملفات ترحيل محفوظة في المستودع.</p></section>
     <section class="glass pad danger-zone"><h2>حذف البيانات</h2>
       <p class="small">لا يُمكن التراجع عن هذه الأزرار. المهام والاقتباسات والمظهر والإعدادات وحسابات الإشراف لا تُحذف أبدًا.</p>
       <div class="stack"><div class="row wrap"><span class="grow small"><b>تصفير النتائج</b> — تُحذف كل الإنجازات والنقاط والسلاسل لكل المشاركات، وتبقى حساباتهن وشخصياتهن وثنائياتهن.</span>
@@ -581,7 +581,7 @@ document.addEventListener('click', async e => {
     case 'delTpl': if (!confirm('تأكيد؟ المهام التي صدرت تُوقف فقط وتبقى سجلاتها.')) return;
       return go(async () => { const r = await rpc('admin_delete_template', { p_id: +v }); closeModal(); toast(r === 'stopped' ? 'أُوقفت المهمة (السجلات محفوظة)' : 'حُذفت المهمة'); showTab(TAB); });
     case 'purgeTpl': {
-      const typed = prompt(`حذف «${b.dataset.n}» نهائيًا؟\nتختفي من قوائم كل المشاركات (اليوم والسابق والقادم)، وتُحذف إنجازاتهن عليها، وتُخصم نقاطها في مشكاه.\nلا يمكن التراجع. للتأكيد اكتبي كلمة: احذف`);
+      const typed = prompt(`حذف «${b.dataset.n}» نهائيًا؟\nتختفي من قوائم كل المشاركات (اليوم والسابق والقادم)، وتُحذف إنجازاتهن عليها، وتُخصم نقاطها في مشكاة.\nلا يمكن التراجع. للتأكيد اكتبي كلمة: احذف`);
       if (typed == null) return; if (typed.trim() !== 'احذف') return toast('لم يُحذف شيء: كلمة التأكيد غير صحيحة', true);
       return go(async () => { await rpc('admin_purge_template', { p_id: +v, p_confirm: 'احذف' }); closeModal(); toast('حُذفت المهمة نهائيًا'); showTab(TAB); });
     }
@@ -635,7 +635,7 @@ document.addEventListener('click', async e => {
     }
     case 'disable': if (!confirm(b.dataset.d === '1' ? 'إيقاف هذا الحساب؟ (لا يُحذف شيء)' : 'إعادة تفعيل الحساب؟')) return;
       return go(async () => { await rpc('admin_set_disabled', { p_id: v, p_disabled: b.dataset.d === '1' }); showTab(TAB); });
-    case 'finalize': if (!confirm(v === '1' ? 'اعتماد النتائج النهائية لمشكاه؟ لن يمكن إنجاز مهام مشكاه بعدها.' : 'إعادة فتح مشكاه؟')) return;
+    case 'finalize': if (!confirm(v === '1' ? 'اعتماد النتائج النهائية لمشكاة؟ لن يمكن إنجاز مهام مشكاة بعدها.' : 'إعادة فتح مشكاة؟')) return;
       return go(async () => { await rpc('admin_finalize', { p_on: v === '1' }); showTab(TAB); }, 'تم');
     case 'csv': {
       const rows = [['rank', 'name', 'mode', 'points'], ...(DATA.rankRows || []).map((r, i) => [i + 1, r.name, r.pair ? 'pair' : 'individual', r.points])];
